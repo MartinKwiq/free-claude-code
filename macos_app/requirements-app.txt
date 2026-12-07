@@ -1,0 +1,11 @@
+# Dependencias para compilar Free Claude Code for Mac (.app) en macOS.
+# Instalar en el iMac 2010 antes de correr setup.py:
+#   python3.13 -m pip install -r requirements-app.txt
+
+pywebview>=4.0
+py2app>=0.28
+fastapi
+uvicorn[standard]
+loguru
+pydantic
+httpx

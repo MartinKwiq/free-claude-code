@@ -33,3 +33,18 @@ def doctor(argv: Sequence[str] | None = None) -> None:
     from free_claude_code.cli.doctor import main
 
     main(argv)
+
+
+if __name__ == "__main__":
+    """Allow ``python -m free_claude_code.cli.entrypoints {serve|doctor}``."""
+    command = sys.argv[1] if len(sys.argv) > 1 else ""
+    if command == "serve":
+        serve(argv=sys.argv[2:])
+    elif command == "doctor":
+        doctor(argv=sys.argv[2:])
+    else:
+        print(
+            "Usage: python -m free_claude_code.cli.entrypoints {serve|doctor} [options]",
+            file=sys.stderr,
+        )
+        sys.exit(2)

@@ -202,7 +202,8 @@ log_ok "Dependencias instaladas correctamente"
 CONFIG_DIR="$HOME/.fcc"
 mkdir -p "$CONFIG_DIR"
 
-SETTINGS_FILE="$CONFIG_DIR/settings.env"
+# Nombre canónico que lee la app (ManagedConfigStore.managed_env_path -> ~/.fcc/.env)
+SETTINGS_FILE="$CONFIG_DIR/.env"
 
 log_info "Creando configuracion optimizada para iMac 2010 (2 nucleos)..."
 
@@ -253,7 +254,7 @@ cat > "$BIN_DIR/fcc-server" << "EOF"
 #!/bin/bash
 cd "$HOME/free-claude-code"
 source .venv/bin/activate
-export $(grep -v "^#" "$HOME/.fcc/settings.env" | xargs)
+export $(grep -v "^#" "$HOME/.fcc/.env" | xargs)
 exec python -m free_claude_code.cli.entrypoints serve
 EOF
 chmod +x "$BIN_DIR/fcc-server"
@@ -262,7 +263,7 @@ cat > "$BIN_DIR/fcc-claude" << "EOF"
 #!/bin/bash
 cd "$HOME/free-claude-code"
 source .venv/bin/activate
-export $(grep -v "^#" "$HOME/.fcc/settings.env" | xargs)
+export $(grep -v "^#" "$HOME/.fcc/.env" | xargs)
 exec python -m free_claude_code.cli.launchers.claude launch "$@"
 EOF
 chmod +x "$BIN_DIR/fcc-claude"
@@ -271,7 +272,7 @@ cat > "$BIN_DIR/fcc-codex" << "EOF"
 #!/bin/bash
 cd "$HOME/free-claude-code"
 source .venv/bin/activate
-export $(grep -v "^#" "$HOME/.fcc/settings.env" | xargs)
+export $(grep -v "^#" "$HOME/.fcc/.env" | xargs)
 exec python -m free_claude_code.cli.launchers.codex launch "$@"
 EOF
 chmod +x "$BIN_DIR/fcc-codex"
@@ -280,7 +281,7 @@ cat > "$BIN_DIR/fcc-doctor" << "EOF"
 #!/bin/bash
 cd "$HOME/free-claude-code"
 source .venv/bin/activate
-export $(grep -v "^#" "$HOME/.fcc/settings.env" | xargs)
+export $(grep -v "^#" "$HOME/.fcc/.env" | xargs)
 exec python -m free_claude_code.cli.entrypoints doctor
 EOF
 chmod +x "$BIN_DIR/fcc-doctor"

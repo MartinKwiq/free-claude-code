@@ -45,13 +45,6 @@ setup(
     app=APP,
     data_files=DATA_FILES,
     options={"py2app": OPTIONS},
-    setup_requires=["py2app"],
-    install_requires=[
-        "pywebview",   # UI nativa de macOS (WebKit), no abre el navegador
-        "fastapi",
-        "uvicorn",
-        "loguru",
-        "pydantic",
-        "httpx",
-    ],
 )
+# Las dependencias (pywebview, fastapi, uvicorn, loguru, pydantic, httpx,
+# py2app) se instalan por separado con: pip install -r requirements-app.txt

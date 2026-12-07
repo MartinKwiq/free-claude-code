@@ -1,16 +1,17 @@
 #!/bin/bash
 # ============================================================
 # Free Claude Code - Instalador para iMac 2010 (macOS Sonoma via OpenCore)
-# Intel Core i3 (2 nucleos), 16GB RAM, ATI Radeon HD 4670
+# Intel Core i3 (2 nucleos), 16GB RAM, macOS Sonoma
+# COMPLETAMENTE SIN HOMEBREW - Solo instaladores oficiales
 # ============================================================
 
 set -euo pipefail
 
-RED="[0;31m"
-GREEN="[0;32m"
-YELLOW="[1;33m"
-BLUE="[0;34m"
-NC="[0m"
+RED="\033[0;31m"
+GREEN="\033[0;32m"
+YELLOW="\033[1;33m"
+BLUE="\033[0;34m"
+NC="\033[0m"
 
 log_info() { echo -e "${BLUE}[INFO]${NC} $*"; }
 log_ok()   { echo -e "${GREEN}[OK]${NC} $*"; }
@@ -31,8 +32,7 @@ log_info "CPU: $CPU_MODEL"
 # Verificar instrucciones disponibles (SSE4.2, AVX, etc.)
 if [[ "$ARCH" == "x86_64" ]]; then
     log_info "Verificando instrucciones CPU..."
-    sysctl -n machdep.cpu.features machdep.cpu.leaf7_features 2>/dev/null | tr "," "
-" | grep -E "(SSE4|AVX|FMA)" | head -10 | while read line; do
+    sysctl -n machdep.cpu.features machdep.cpu.leaf7_features 2>/dev/null | tr "," "\n" | grep -E "(SSE4|AVX|FMA)" | head -10 | while read line; do
         log_info "  $line"
     done
 fi
@@ -43,9 +43,9 @@ log_info "============================================================"
 echo
 
 # ============================================================
-# FASE 1: Python 3.13 - Instalacion SIN Homebrew
+# FASE 1: Python 3.13 - Instalador OFICIAL .pkg (python.org)
 # ============================================================
-log_info "FASE 1: Buscando Python 3.13..."
+log_info "FASE 1: Instalando Python 3.13 desde python.org..."
 
 # Funcion para probar si un python3.13 funciona
 test_python() {
@@ -59,25 +59,20 @@ test_python() {
     return 1
 }
 
-# Buscar Python 3.13 en ubicaciones conocidas
+# Primero verificar si ya existe Python 3.13 oficial en location estándar
 PYTHON_BIN=""
-for candidate in     "/Library/Frameworks/Python.framework/Versions/3.13/bin/python3.13"     "/usr/local/bin/python3.13"     "/opt/homebrew/bin/python3.13"     "/opt/local/bin/python3.13"     "$(which python3.13 2>/dev/null)"     "$(which python3 2>/dev/null)"; do
-    if result=$(test_python "$candidate"); then
-        PYTHON_BIN="$result"
-        break
-    fi
-done
-
-if [[ -n "$PYTHON_BIN" ]]; then
-    log_ok "Python 3.13 encontrado: $PYTHON_BIN ($($PYTHON_BIN --version))"
+OFFICIAL_PYTHON="/Library/Frameworks/Python.framework/Versions/3.13/bin/python3.13"
+if test_python "$OFFICIAL_PYTHON" >/dev/null; then
+    PYTHON_BIN="$OFFICIAL_PYTHON"
+    log_ok "Python 3.13 oficial encontrado: $PYTHON_BIN ($($PYTHON_BIN --version))"
 else
     log_warn "Python 3.13 no encontrado. Descargando instalador oficial desde python.org..."
-    
+
     # Descargar Python 3.13.x mas reciente para macOS 10.13+ (universal2 funciona en Intel)
     PYTHON_VERSION="3.13.1"
     PYTHON_URL="https://www.python.org/ftp/python/${PYTHON_VERSION}/python-${PYTHON_VERSION}-macos11.pkg"
     PKG_PATH="/tmp/python-${PYTHON_VERSION}-macos11.pkg"
-    
+
     log_info "Descargando Python ${PYTHON_VERSION} desde python.org..."
     if curl -fsSL -o "$PKG_PATH" "$PYTHON_URL"; then
         log_ok "Descarga completada"
@@ -119,26 +114,17 @@ fi
 log_ok "Python runtime OK"
 
 # ============================================================
-# FASE 2: uv - Instalacion SIN Homebrew
+# FASE 2: uv - Instalador OFICIAL (astral.sh)
 # ============================================================
-log_info "FASE 2: Verificando uv..."
+log_info "FASE 2: Instalando uv desde astral.sh..."
 
-# Buscar uv en ubicaciones conocidas
-UV_BIN=""
-for candidate in     "$HOME/.local/bin/uv"     "/usr/local/bin/uv"     "/opt/homebrew/bin/uv"     "/opt/local/bin/uv"     "$(which uv 2>/dev/null)"; do
-    if [[ -x "$candidate" ]]; then
-        UV_BIN="$candidate"
-        break
-    fi
-done
-
-if [[ -n "$UV_BIN" ]]; then
+UV_BIN="$HOME/.local/bin/uv"
+if [[ -x "$UV_BIN" ]]; then
     log_ok "uv encontrado: $UV_BIN ($($UV_BIN --version))"
 else
-    log_warn "uv no encontrado. Instalando via script oficial..."
+    log_warn "uv no encontrado. Instalando via script oficial de astral.sh..."
     # El script oficial de uv NO usa Homebrew y funciona en cualquier macOS
     if curl -LsSf https://astral.sh/uv/install.sh | sh; then
-        UV_BIN="$HOME/.local/bin/uv"
         export PATH="$HOME/.local/bin:$PATH"
         log_ok "uv instalado: $($UV_BIN --version)"
     else
@@ -365,11 +351,8 @@ echo
 log_info "  3. En la UI web -> Settings -> NVIDIA NIM -> pega tu API Key"
 log_info "     (Consiguela gratis en: https://build.nvidia.com/settings/api-keys)"
 echo
-log_info "  4. Activa 'Voice Notes' si quieres transcripcion de voz"
+log_info "  4. ¡Ya puedes usar fcc-claude, fcc-codex, etc.!"
 echo
-log_info "  5. En OTRA terminal, usa Claude Code o Codex:"
-echo "     fcc-claude"
-echo "     fcc-codex"
-echo
-log_warn "NOTA: Voice notes no funcionara hasta que pongas la API key en Admin UI."
-log_warn "      El servidor arranca sin key (voice desactivado por defecto)."
+log_warn "NOTA: Esta build SOLO soporta NVIDIA NIM para Whisper."
+log_warn "La transcripcion local (CPU/CUDA) requiere instalar torch/transformers"
+log_warn "que son muy pesados para tu iMac 2010."

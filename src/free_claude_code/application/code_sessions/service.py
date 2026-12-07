@@ -978,7 +978,7 @@ class CodeService:
                 items=progress.items,
                 prompts=progress.prompts,
             )
-        except CodeConflictError, CodeNotFoundError:
+        except (CodeConflictError, CodeNotFoundError):
             raise
         except Exception as exc:
             self._mark_storage_failed(owner, "save_progress", exc)
@@ -1178,7 +1178,7 @@ def _validate_id(value: str) -> None:
         parsed = uuid.UUID(value)
         if str(parsed) != value or parsed.version != 4:
             raise ValueError
-    except ValueError, AttributeError:
+    except (ValueError, AttributeError):
         raise CodeValidationError("Invalid session or command ID.") from None
 
 

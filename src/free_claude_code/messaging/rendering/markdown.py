@@ -173,7 +173,7 @@ class MarkdownDialect:
                 if value is not None:
                     try:
                         start = int(value)
-                    except TypeError, ValueError:
+                    except (TypeError, ValueError):
                         start = 1
                 list_stack.append({"type": "ordered", "index": start})
             elif t == "ordered_list_close":

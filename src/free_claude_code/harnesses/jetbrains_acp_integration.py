@@ -147,7 +147,7 @@ def _launch(previous: JsonObject) -> tuple[str, list[str]]:
             raise SetupError(_MISSING)
         if package_spec != f"{_PACKAGE}@{version}":
             raise SetupError(_MISSING)
-    except KeyError, ValueError:
+    except (KeyError, ValueError):
         raise SetupError(_MISSING) from None
     previous_args = previous.get("args")
     old_bin = (

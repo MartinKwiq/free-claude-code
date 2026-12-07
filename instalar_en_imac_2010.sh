@@ -141,9 +141,10 @@ REPO_URL="https://github.com/MartinKwiq/free-claude-code.git"
 
 log_info "FASE 3: Clonando/actualizando repositorio..."
 if [[ -d "$REPO_DIR/.git" ]]; then
-    log_info "Repositorio existe, actualizando..."
+    log_info "Repositorio existe, actualizando (reset hard para evitar conflictos)..."
     cd "$REPO_DIR"
-    git pull origin main
+    git fetch origin main
+    git reset --hard origin/main
 else
     log_info "Clonando repositorio..."
     git clone "$REPO_URL" "$REPO_DIR"

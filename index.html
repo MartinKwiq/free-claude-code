@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Free Claude Code</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    background: #f5f5f7;
+    color: #1d1d1f;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  /* ===== Barra de título estilo macOS ===== */
+  .title-bar {
+    height: 30px;
+    background: #f5f5f7;
+    -webkit-app-region: drag;
+    display: flex;
+    align-items: center;
+    padding-left: 10px;
+    user-select: none;
+  }
+
+  .title-bar .dot {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    margin: 0 4px;
+    -webkit-app-region: no-drag;
+  }
+  .dot.red { background: #ff5f56; }
+  .dot.yellow { background: #ffbd2e; }
+  .dot.green { background: #27c93f; }
+
+  .title-text {
+    margin-left: 12px;
+    font-size: 12px;
+    font-weight: 500;
+    color: #1d1d1f;
+    opacity: 0.9;
+  }
+
+  /* ===== Contenedor principal ===== */
+  .app {
+    display: flex;
+    height: calc(100vh - 30px);
+    overflow: hidden;
+  }
+
+  /* ===== Barra lateral ===== */
+  .sidebar {
+    width: 260px;
+    background: #f5f5f7;
+    border-right: 1px solid #d2d2d7;
+    display: flex;
+    flex-direction: column;
+    padding: 20px 16px;
+  }
+
+  .sidebar h2 {
+    font-size: 13px;
+    font-weight: 600;
+    color: #1d1d1f;
+    margin-bottom: 16px;
+    letter-spacing: 0.2px;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    padding: 10px 12px;
+    border-radius: 8px;
+    color: #1d1d1f;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 400;
+    margin-bottom: 6px;
+    transition: background 0.2s;
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    width: 100%;
+    text-align: left;
+  }
+
+  .nav-item:hover { background: #e5e5ea; }
+  .nav-item.active { background: #0071e3; color: #ffffff; }
+  .nav-item.active:hover { background: #0077ed; }
+
+  .nav-item .icon {
+    width: 18px; height: 18px;
+    margin-right: 10px;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(0,113,227,0.1);
+    border-radius: 6px;
+    font-size: 12px;
+  }
+  .nav-item.active .icon { background: rgba(255,255,255,0.2); }
+
+  .divider {
+    height: 1px;
+    background: #d2d2d7;
+    margin: 16px 0;
+  }
+
+  .sidebar-footer {
+    margin-top: auto;
+    font-size: 12px;
+    color: #86868b;
+  }
+
+  /* ===== Área principal ===== */
+  .main {
+    flex: 1;
+    background: #f5f5f7;
+    overflow-y: auto;
+    padding: 24px 32px;
+  }
+
+  .section {
+    margin-bottom: 24px;
+  }
+
+  .section-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: #1d1d1f;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* ===== Estado del servidor ===== */
+  .status-card {
+    background: #ffffff;
+    border: 1px solid #d2d2d7;
+    border-radius: 12px;
+    padding: 20px 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  }
+
+  .status-indicator {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: #34c759;
+    box-shadow: 0 0 8px rgba(52,199,89,0.6);
+  }
+  .status-indicator.offline { background: #ff3b30; box-shadow: 0 0 8px rgba(255,59,48,0.6); }
+
+  .status-text {
+    font-size: 15px;
+    font-weight: 500;
+    color: #1d1d1f;
+  }
+  .status-detail {
+    font-size: 13px;
+    color: #86868b;
+    margin-left: 8px;
+  }
+
+  /* ===== Botones ===== */
+  .button-group {
+    display: flex;
+    gap: 10px;
+    margin-top: 16px;
+  }
+
+  .btn {
+    padding: 10px 18px;
+    border-radius: 8px;
+    border: 1px solid #d2d2d7;
+    background: #ffffff;
+    color: #1d1d1f;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn:hover { background: #f5f5f7; border-color: #c7c7cc; }
+  .btn:active { transform: scale(0.98); }
+
+  .btn-primary {
+    background: #0071e3;
+    color: #ffffff;
+    border: none;
+  }
+  .btn-primary:hover { background: #0077ed; }
+  .btn-danger { background: #ff3b30; color: #ffffff; border: none; }
+  .btn-danger:hover { background: #ff453a; }
+
+  /* ===== Formularios ===== */
+  .form-row {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+
+  .form-label {
+    font-size: 14px;
+    color: #1d1d1f;
+    min-width: 150px;
+  }
+
+  .form-input {
+    flex: 1;
+    padding: 8px 12px;
+    border: 1px solid #d2d2d7;
+    border-radius: 8px;
+    background: #ffffff;
+    font-size: 14px;
+    color: #1d1d1f;
+  }
+  .form-input:focus { outline: none; border-color: #0071e3; }
+
+  /* ===== Registro de eventos ===== */
+  .log-container {
+    background: #1e1e1e;
+    border-radius: 10px;
+    padding: 16px;
+    font-family: "SF Mono", "Menlo", "Monaco", monospace;
+    font-size: 12px;
+    line-height: 1.5;
+    max-height: 300px;
+    overflow-y: auto;
+    border: 1px solid #d2d2d7;
+  }
+
+  .log-entry {
+    padding: 6px 0;
+    border-bottom: 1px solid #333333;
+    display: flex;
+    gap: 10px;
+  }
+  .log-entry:last-child { border-bottom: none; }
+
+  .log-time { color: #8e8e93; min-width: 55px; }
+  .log-level { font-weight: 600; min-width: 65px; }
+  .log-level.info { color: #0071e3; }
+  .log-level.warning { color: #ff9500; }
+  .log-level.error { color: #ff3b30; }
+  .log-message { color: #e5e5ea; }
+
+  /* ===== Scrollbar ===== */
+  ::-webkit-scrollbar { width: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #c7c7cc; border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: #a8a8ad; }
+
+  /* ===== Alerta ===== */
+  .alert {
+    background: #fffbf0;
+    border: 1px solid #d9d2b3;
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-bottom: 20px;
+    font-size: 13px;
+    color: #665500;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .alert b { color: #4d4300; }
+</style>
+</head>
+<body>
+
+  <!-- Barra de título estilo macOS -->
+  <div class="title-bar">
+    <div class="dot red"></div>
+    <div class="dot yellow"></div>
+    <div class="dot green"></div>
+    <div class="title-text">Free Claude Code</div>
+  </div>
+
+  <div class="app">
+    <!-- Barra lateral -->
+    <aside class="sidebar">
+      <h2>Menú</h2>
+      <button class="nav-item active" onclick="setActive(this)">
+        <div class="icon">🖥️</div>Panel de control
+      </button>
+      <button class="nav-item" onclick="setActive(this)">
+        <div class="icon">🔌</div>Proveedores
+      </button>
+      <button class="nav-item" onclick="setActive(this)">
+        <div class="icon">📋</div>Registro
+      </button>
+      <button class="nav-item" onclick="setActive(this)">
+        <div class="icon">⚙️</div>Ajustes
+      </button>
+      <div class="divider"></div>
+      <div class="sidebar-footer">
+        Versión 1.0.0<br>
+        iMac 2010 · macOS Sonoma
+      </div>
+    </aside>
+
+    <!-- Área principal -->
+    <main class="main">
+      <!-- Sección: Estado del servidor -->
+      <section class="section">
+        <div class="section-title">
+          <span>🖥️</span> Servidor
+        </div>
+        <div class="status-card">
+          <div class="status-indicator" id="statusDot"></div>
+          <div class="status-text" id="statusText">En línea</div>
+          <div class="status-detail" id="statusDetail">Puerto 8082 · Versión 1.0.0</div>
+        </div>
+        <div class="button-group">
+          <button class="btn btn-primary" id="btnStart" onclick="toggleServer()">Iniciar servidor</button>
+          <button class="btn btn-danger" id="btnStop" onclick="toggleServer()" style="display:none;">Detener servidor</button>
+        </div>
+      </section>
+
+      <!-- Sección: Configuración rápida -->
+      <section class="section">
+        <div class="section-title">
+          <span>⚡</span> Configuración rápida
+        </div>
+        <div class="form-row">
+          <label class="form-label">API Key NVIDIA NIM</label>
+          <input type="password" class="form-input" placeholder="sk-…" value="">
+        </div>
+        <div class="form-row">
+          <label class="form-label">Carpeta de proyectos</label>
+          <input type="text" class="form-input" value="/Users/carolinaleyva/Proyectos">
+        </div>
+        <div class="form-row">
+          <label class="form-label">Puerto del servidor</label>
+          <input type="text" class="form-input" value="8082">
+        </div>
+        <button class="btn btn-primary" style="padding:8px 16px; font-size:13px;">Guardar cambios</button>
+      </section>
+
+      <!-- Sección: Registro de eventos -->
+      <section class="section">
+        <div class="section-title">
+          <span>📋</span> Registro de eventos
+        </div>
+        <div class="log-container" id="logContainer">
+          <div class="log-entry">
+            <span class="log-time">14:32:01</span>
+            <span class="log-level info">INFO</span>
+            <span class="log-message">Free Claude Code iniciado correctamente</span>
+          </div>
+          <div class="log-entry">
+            <span class="log-time">14:32:05</span>
+            <span class="log-level info">INFO</span>
+            <span class="log-message">Servidor en línea en puerto 8082</span>
+          </div>
+          <div class="log-entry">
+            <span class="log-time">14:32:10</span>
+            <span class="log-level warning">WARNING</span>
+            <span class="log-message">API Key de NVIDIA NIM no configurada</span>
+          </div>
+          <div class="log-entry">
+            <span class="log-time">14:33:00</span>
+            <span class="log-level error">ERROR</span>
+            <span class="log-message">No se pudo conectar a NVIDIA NIM: API Key inválida</span>
+          </div>
+        </div>
+        <div style="margin-top: 10px; display:flex; gap:10px;">
+          <button class="btn" style="padding:6px 12px; font-size:12px;">Copiar al portapapeles</button>
+          <button class="btn" style="padding:6px 12px; font-size:12px;">Limpiar registro</button>
+        </div>
+      </section>
+
+      <!-- Alerta informativa -->
+      <div class="alert">
+        <b>Nota:</b> Esta aplicación no usa el navegador. Toda la interfaz es nativa de macOS.
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // Simulación del estado del servidor
+    let serverRunning = false;
+
+    function toggleServer() {
+      serverRunning = !serverRunning;
+      const dot = document.getElementById('statusDot');
+      const text = document.getElementById('statusText');
+      const detail = document.getElementById('statusDetail');
+      const btnStart = document.getElementById('btnStart');
+      const btnStop = document.getElementById('btnStop');
+      const log = document.getElementById('logContainer');
+
+      if (serverRunning) {
+        dot.className = 'status-indicator';
+        text.textContent = 'En línea';
+        detail.textContent = 'Puerto 8082 · Versión 1.0.0';
+        btnStart.style.display = 'none';
+        btnStop.style.display = 'inline-block';
+        addLog('Servidor iniciado correctamente', 'info');
+      } else {
+        dot.className = 'status-indicator offline';
+        text.textContent = 'Detenido';
+        detail.textContent = 'Puerto 8082 · Versión 1.0.0';
+        btnStart.style.display = 'inline-block';
+        btnStop.style.display = 'none';
+        addLog('Servidor detenido', 'info');
+      }
+    }
+
+    function addLog(message, level) {
+      const now = new Date();
+      const time = now.toLocaleTimeString('es-ES', { hour12: false });
+      const entry = document.createElement('div');
+      entry.className = 'log-entry';
+      entry.innerHTML = `
+        <span class="log-time">${time}</span>
+        <span class="log-level ${level}">${level.toUpperCase()}</span>
+        <span class="log-message">${message}</span>
+      `;
+      const container = document.getElementById('logContainer');
+      container.insertBefore(entry, container.firstChild);
+    }
+
+    function setActive(el) {
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      el.classList.add('active');
+    }
+  </script>
+</body>
+</html>

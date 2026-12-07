@@ -3,15 +3,22 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Free Claude Code</title>
+<title>Free Claude Code for Mac</title>
 <style>
+  /* ============================================================
+     Free Claude Code for Mac — diseño de la app nativa de macOS
+     Mockup estático para aprobación (sin terminal, sin navegador)
+     ============================================================ */
   * { margin: 0; padding: 0; box-sizing: border-box; }
+
   body {
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display",
+                 "Helvetica Neue", Helvetica, Arial, sans-serif;
     background: #f5f5f7;
     color: #1d1d1f;
     height: 100vh;
     overflow: hidden;
+    -webkit-font-smoothing: antialiased;
   }
 
   /* ===== Barra de título estilo macOS ===== */
@@ -24,23 +31,22 @@
     padding-left: 10px;
     user-select: none;
   }
-
   .title-bar .dot {
     width: 12px; height: 12px;
     border-radius: 50%;
     margin: 0 4px;
     -webkit-app-region: no-drag;
   }
-  .dot.red { background: #ff5f56; }
-  .dot.yellow { background: #ffbd2e; }
-  .dot.green { background: #27c93f; }
-
+  .dot.red { background: #ff5f56; box-shadow: 0 0 0 1px rgba(0,0,0,0.12); }
+  .dot.yellow { background: #ffbd2e; box-shadow: 0 0 0 1px rgba(0,0,0,0.12); }
+  .dot.green { background: #27c93f; box-shadow: 0 0 0 1px rgba(0,0,0,0.12); }
   .title-text {
     margin-left: 12px;
     font-size: 12px;
-    font-weight: 500;
+    font-weight: 600;
     color: #1d1d1f;
     opacity: 0.9;
+    -webkit-app-region: no-drag;
   }
 
   /* ===== Contenedor principal ===== */
@@ -57,59 +63,82 @@
     border-right: 1px solid #d2d2d7;
     display: flex;
     flex-direction: column;
-    padding: 20px 16px;
+    padding: 24px 16px;
+    flex-shrink: 0;
+  }
+
+  .brand {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 24px;
+  }
+  .brand .app-name {
+    font-size: 17px;
+    font-weight: 700;
+    color: #1d1d1f;
+    letter-spacing: -0.01em;
+  }
+  .brand .app-sub {
+    font-size: 12px;
+    color: #86868b;
   }
 
   .sidebar h2 {
-    font-size: 13px;
-    font-weight: 600;
-    color: #1d1d1f;
-    margin-bottom: 16px;
-    letter-spacing: 0.2px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #86868b;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    margin-bottom: 10px;
+    padding: 0 12px;
   }
 
   .nav-item {
     display: flex;
     align-items: center;
-    padding: 10px 12px;
-    border-radius: 8px;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 9px;
     color: #1d1d1f;
     text-decoration: none;
-    font-size: 14px;
-    font-weight: 400;
-    margin-bottom: 6px;
-    transition: background 0.2s;
+    font-size: 15px;
+    font-weight: 500;
+    margin-bottom: 7px;
     cursor: pointer;
-    border: none;
+    border: 1px solid transparent;
     background: transparent;
-    width: 100%;
     text-align: left;
+    width: 100%;
+    transition: background 0.18s, color 0.18s, border-color 0.18s;
   }
-
-  .nav-item:hover { background: #e5e5ea; }
-  .nav-item.active { background: #0071e3; color: #ffffff; }
-  .nav-item.active:hover { background: #0077ed; }
-
   .nav-item .icon {
-    width: 18px; height: 18px;
-    margin-right: 10px;
-    display: flex; align-items: center; justify-content: center;
-    background: rgba(0,113,227,0.1);
-    border-radius: 6px;
-    font-size: 12px;
+    font-size: 16px;
+    width: 22px;
+    text-align: center;
   }
-  .nav-item.active .icon { background: rgba(255,255,255,0.2); }
+  .nav-item:hover { background: #e5e5ea; }
+  .nav-item.active {
+    background: #ffffff;
+    color: #0071e3;
+    border: 1px solid #d2d2d7;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+  .nav-item.active .icon { color: #0071e3; }
 
   .divider {
     height: 1px;
     background: #d2d2d7;
-    margin: 16px 0;
+    margin: 6px 0 18px 0;
   }
 
   .sidebar-footer {
     margin-top: auto;
-    font-size: 12px;
+    font-size: 11px;
     color: #86868b;
+    line-height: 1.5;
+    padding-top: 10px;
+    border-top: 1px solid #d2d2d7;
   }
 
   /* ===== Área principal ===== */
@@ -117,46 +146,83 @@
     flex: 1;
     background: #f5f5f7;
     overflow-y: auto;
-    padding: 24px 32px;
+    padding: 28px 40px;
   }
+
+  .main header {
+    margin-bottom: 26px;
+  }
+  .main header h1 {
+    font-size: 24px;
+    font-weight: 700;
+    color: #1d1d1f;
+    letter-spacing: -0.02em;
+  }
+  .main header p {
+    font-size: 14px;
+    color: #86868b;
+    margin-top: 4px;
+  }
+
+  /* Vista (sección) — solo una visible a la vez */
+  .view { display: none; }
+  .view.active { display: block; }
 
   .section {
-    margin-bottom: 24px;
+    margin-bottom: 26px;
   }
+  .section:last-child { margin-bottom: 0; }
 
-  .section-title {
-    font-size: 15px;
-    font-weight: 600;
-    color: #1d1d1f;
-    margin-bottom: 16px;
+  .section-head {
     display: flex;
     align-items: center;
     gap: 8px;
+    margin-bottom: 16px;
+  }
+  .section-head .icon {
+    font-size: 16px;
+    width: 24px;
+    text-align: center;
+  }
+  .section-head h2 {
+    font-size: 17px;
+    font-weight: 700;
+    color: #1d1d1f;
+  }
+  .section-head .subtitle {
+    font-size: 13px;
+    color: #86868b;
+    margin-top: 3px;
+    display: block;
   }
 
-  /* ===== Estado del servidor ===== */
-  .status-card {
+  /* ===== Tarjetas ===== */
+  .card {
     background: #ffffff;
     border: 1px solid #d2d2d7;
     border-radius: 12px;
     padding: 20px 24px;
-    display: flex;
-    align-items: center;
-    gap: 16px;
     box-shadow: 0 1px 3px rgba(0,0,0,0.08);
   }
+  .card + .card { margin-top: 14px; }
 
-  .status-indicator {
+  /* Estado del servidor */
+  .status-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+  .status-dot {
     width: 10px; height: 10px;
     border-radius: 50%;
     background: #34c759;
-    box-shadow: 0 0 8px rgba(52,199,89,0.6);
+    box-shadow: 0 0 8px rgba(52,199,89,0.55);
   }
-  .status-indicator.offline { background: #ff3b30; box-shadow: 0 0 8px rgba(255,59,48,0.6); }
-
+  .status-dot.offline { background: #ff3b30; box-shadow: 0 0 8px rgba(255,59,48,0.55); }
   .status-text {
     font-size: 15px;
-    font-weight: 500;
+    font-weight: 600;
     color: #1d1d1f;
   }
   .status-detail {
@@ -165,102 +231,172 @@
     margin-left: 8px;
   }
 
-  /* ===== Botones ===== */
-  .button-group {
-    display: flex;
-    gap: 10px;
-    margin-top: 16px;
-  }
-
+  /* Botones */
+  .button-group { display: flex; gap: 10px; flex-wrap: wrap; }
   .btn {
-    padding: 10px 18px;
-    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 9px 16px;
+    border-radius: 9px;
     border: 1px solid #d2d2d7;
     background: #ffffff;
     color: #1d1d1f;
     font-size: 14px;
     font-weight: 500;
     cursor: pointer;
-    transition: all 0.2s;
+    transition: background 0.18s, border-color 0.18s, transform 0.1s;
   }
-  .btn:hover { background: #f5f5f7; border-color: #c7c7cc; }
-  .btn:active { transform: scale(0.98); }
+  .btn:hover:not(:disabled) { background: #f5f5f7; border-color: #c7c7cc; }
+  .btn:active:not(:disabled) { transform: scale(0.985); }
+  .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  .btn .icon { font-size: 14px; }
 
   .btn-primary {
     background: #0071e3;
     color: #ffffff;
     border: none;
   }
-  .btn-primary:hover { background: #0077ed; }
-  .btn-danger { background: #ff3b30; color: #ffffff; border: none; }
-  .btn-danger:hover { background: #ff453a; }
+  .btn-primary:hover:not(:disabled) { background: #0077ed; }
+  .btn-danger {
+    background: #ff3b30;
+    color: #ffffff;
+    border: none;
+  }
+  .btn-danger:hover:not(:disabled) { background: #ff453a; }
 
-  /* ===== Formularios ===== */
+  /* Formularios */
   .form-row {
     display: flex;
     gap: 12px;
     align-items: center;
     margin-bottom: 12px;
+    flex-wrap: wrap;
   }
-
   .form-label {
-    font-size: 14px;
+    font-size: 13px;
     color: #1d1d1f;
     min-width: 150px;
+    font-weight: 500;
   }
-
   .form-input {
     flex: 1;
+    min-width: 200px;
     padding: 8px 12px;
     border: 1px solid #d2d2d7;
-    border-radius: 8px;
+    border-radius: 9px;
     background: #ffffff;
     font-size: 14px;
     color: #1d1d1f;
   }
   .form-input:focus { outline: none; border-color: #0071e3; }
+  .form-input::placeholder { color: #a1a1a6; }
+
+  /* Proveedores (tarjetas de proveedor) */
+  .provider-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 14px;
+  }
+  .provider-card {
+    border: 1px solid #d2d2d7;
+    border-radius: 12px;
+    background: #ffffff;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .provider-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .provider-head .icon { font-size: 20px; width: 26px; text-align: center; }
+  .provider-head .name { font-size: 15px; font-weight: 700; color: #1d1d1f; }
+  .provider-head .badge {
+    margin-left: auto;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 9px;
+    background: #e5e5ea;
+    color: #1d1d1f;
+  }
+  .provider-head .badge.ok { background: #e3f7ee; color: #2f9e47; }
+  .provider-head .badge.missing { background: #fbeaea; color: #c0392b; }
+
+  .provider-desc {
+    font-size: 13px;
+    color: #86868b;
+    line-height: 1.45;
+  }
+
+  .provider-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    border-top: 1px solid #e5e5ea;
+    padding-top: 12px;
+  }
+  .provider-fields .form-label { min-width: 110px; }
+
+  .provider-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 6px;
+  }
+  .provider-actions .btn { flex: 1; font-size: 13px; padding: 7px 12px; }
 
   /* ===== Registro de eventos ===== */
+  .log-bar {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
   .log-container {
     background: #1e1e1e;
+    border: 1px solid #d2d2d7;
     border-radius: 10px;
-    padding: 16px;
+    padding: 14px 16px;
     font-family: "SF Mono", "Menlo", "Monaco", monospace;
     font-size: 12px;
     line-height: 1.5;
-    max-height: 300px;
+    max-height: 340px;
     overflow-y: auto;
-    border: 1px solid #d2d2d7;
+    color: #e5e5ea;
   }
-
   .log-entry {
-    padding: 6px 0;
+    padding: 5px 0;
     border-bottom: 1px solid #333333;
     display: flex;
     gap: 10px;
+    align-items: flex-start;
   }
   .log-entry:last-child { border-bottom: none; }
-
-  .log-time { color: #8e8e93; min-width: 55px; }
-  .log-level { font-weight: 600; min-width: 65px; }
+  .log-time { color: #8e8e93; min-width: 62px; flex-shrink: 0; }
+  .log-level { font-weight: 700; min-width: 60px; flex-shrink: 0; }
   .log-level.info { color: #0071e3; }
   .log-level.warning { color: #ff9500; }
   .log-level.error { color: #ff3b30; }
-  .log-message { color: #e5e5ea; }
-
-  /* ===== Scrollbar ===== */
-  ::-webkit-scrollbar { width: 8px; }
-  ::-webkit-scrollbar-track { background: transparent; }
-  ::-webkit-scrollbar-thumb { background: #c7c7cc; border-radius: 4px; }
-  ::-webkit-scrollbar-thumb:hover { background: #a8a8ad; }
+  .log-message { color: #e5e5ea; overflow-wrap: anywhere; }
+  .log-empty {
+    padding: 10px 0;
+    color: #86868b;
+    font-style: italic;
+    text-align: center;
+  }
 
   /* ===== Alerta ===== */
   .alert {
     background: #fffbf0;
     border: 1px solid #d9d2b3;
-    border-radius: 8px;
+    border-radius: 9px;
     padding: 12px 16px;
-    margin-bottom: 20px;
+    margin-bottom: 18px;
     font-size: 13px;
     color: #665500;
     display: flex;
@@ -268,6 +404,53 @@
     gap: 10px;
   }
   .alert b { color: #4d4300; }
+
+  /* ===== Ajustes ===== */
+  .settings-group {
+    border: 1px solid #d2d2d7;
+    border-radius: 12px;
+    background: #ffffff;
+    padding: 20px 24px;
+    margin-bottom: 16px;
+  }
+  .settings-group h3 {
+    font-size: 15px;
+    font-weight: 700;
+    color: #1d1d1f;
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #e5e5ea;
+  }
+  .setting-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+    padding: 10px 0;
+    border-bottom: 1px solid #f2f2f7;
+  }
+  .setting-row:last-child { border-bottom: none; margin-bottom: 0; }
+  .setting-label {
+    font-size: 14px;
+    color: #1d1d1f;
+    font-weight: 500;
+  }
+  .setting-desc { font-size: 12px; color: #86868b; margin-top: 2px; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #c7c7cc; border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: #a8a8ad; }
+
+  /* ===== Responsive ===== */
+  @media (max-width: 700px) {
+    .sidebar { width: 200px; padding: 16px 12px; }
+    .nav-item { font-size: 13px; padding: 8px 10px; }
+    .main { padding: 20px 24px; }
+    .form-label { min-width: 120px; }
+  }
 </style>
 </head>
 <body>
@@ -277,111 +460,425 @@
     <div class="dot red"></div>
     <div class="dot yellow"></div>
     <div class="dot green"></div>
-    <div class="title-text">Free Claude Code</div>
+    <div class="title-text">Free Claude Code for Mac</div>
   </div>
 
   <div class="app">
     <!-- Barra lateral -->
     <aside class="sidebar">
+      <div class="brand">
+        <div class="app-name">Free Claude Code</div>
+        <div class="app-sub">for Mac · v1.0.0</div>
+      </div>
+
       <h2>Menú</h2>
-      <button class="nav-item active" onclick="setActive(this)">
+      <button class="nav-item active" data-view="dashboard" onclick="switchView(this, 'dashboard')">
         <div class="icon">🖥️</div>Panel de control
       </button>
-      <button class="nav-item" onclick="setActive(this)">
+      <button class="nav-item" data-view="providers" onclick="switchView(this, 'providers')">
         <div class="icon">🔌</div>Proveedores
       </button>
-      <button class="nav-item" onclick="setActive(this)">
+      <button class="nav-item" data-view="log" onclick="switchView(this, 'log')">
         <div class="icon">📋</div>Registro
       </button>
-      <button class="nav-item" onclick="setActive(this)">
+      <button class="nav-item" data-view="settings" onclick="switchView(this, 'settings')">
         <div class="icon">⚙️</div>Ajustes
       </button>
+
       <div class="divider"></div>
       <div class="sidebar-footer">
         Versión 1.0.0<br>
-        iMac 2010 · macOS Sonoma
+        iMac 2010 · macOS Sonoma<br>
+        Sin terminal · Sin navegador
       </div>
     </aside>
 
     <!-- Área principal -->
     <main class="main">
-      <!-- Sección: Estado del servidor -->
-      <section class="section">
-        <div class="section-title">
-          <span>🖥️</span> Servidor
+      <!-- Cabecera dinámica -->
+      <header id="pageHeader">
+        <h1 id="pageTitle">Panel de control</h1>
+        <p id="pageSub">Estado del servidor y configuración rápida</p>
+      </header>
+
+      <!-- ===== VISTA: Panel de control ===== -->
+      <section class="view active" id="view-dashboard">
+        <div class="section">
+          <div class="section-head">
+            <div class="icon">🖥️</div>
+            <div>
+              <h2>Servidor Free Claude Code</h2>
+              <span class="subtitle">El servidor actúa como puente entre tus agentes de código y los proveedores de IA.</span>
+            </div>
+          </div>
+          <div class="card">
+            <div class="status-row">
+              <div class="status-dot" id="statusDot"></div>
+              <div class="status-text" id="statusText">Detenido</div>
+              <div class="status-detail" id="statusDetail">Puerto 8082 · Versión 1.0.0</div>
+            </div>
+            <div class="button-group">
+              <button class="btn btn-primary" id="btnStart" onclick="toggleServer()">
+                <span class="icon">▶</span>Iniciar servidor
+              </button>
+              <button class="btn btn-danger" id="btnStop" onclick="toggleServer()" style="display:none;">
+                <span class="icon">■</span>Detener servidor
+              </button>
+            </div>
+          </div>
         </div>
-        <div class="status-card">
-          <div class="status-indicator" id="statusDot"></div>
-          <div class="status-text" id="statusText">En línea</div>
-          <div class="status-detail" id="statusDetail">Puerto 8082 · Versión 1.0.0</div>
+
+        <div class="section">
+          <div class="section-head">
+            <div class="icon">⚡</div>
+            <div>
+              <h2>Configuración rápida</h2>
+              <span class="subtitle">Ajustes principales para empezar a usar la app.</span>
+            </div>
+          </div>
+          <div class="card">
+            <div class="form-row">
+              <label class="form-label">API Key NVIDIA NIM</label>
+              <input type="password" class="form-input" placeholder="sk-…">
+            </div>
+            <div class="form-row">
+              <label class="form-label">Carpeta de proyectos</label>
+              <input type="text" class="form-input" value="/Users/carolinaleyva/Proyectos">
+            </div>
+            <div class="form-row">
+              <label class="form-label">Puerto del servidor</label>
+              <input type="text" class="form-input" value="8082">
+            </div>
+            <button class="btn btn-primary" style="padding:7px 16px; font-size:13px;">Guardar cambios</button>
+          </div>
         </div>
-        <div class="button-group">
-          <button class="btn btn-primary" id="btnStart" onclick="toggleServer()">Iniciar servidor</button>
-          <button class="btn btn-danger" id="btnStop" onclick="toggleServer()" style="display:none;">Detener servidor</button>
+
+        <div class="section">
+          <div class="section-head">
+            <div class="icon">🔗</div>
+            <div>
+              <h2>Integraciones</h2>
+              <span class="subtitle">Conecta Free Claude Code con tus editores y agentes.</span>
+            </div>
+          </div>
+          <div class="card">
+            <div class="form-row" style="min-width:0;">
+              <div style="flex:1;">
+                <div style="font-size:14px; font-weight:600; color:#1d1d1f; margin-bottom:4px;">Claude Code</div>
+                <div style="font-size:12px; color:#86868b;">Usa los modelos de FCC en Claude Code.</div>
+              </div>
+              <button class="btn btn-primary" style="padding:7px 16px; font-size:13px;">Conectar</button>
+            </div>
+            <div class="form-row" style="min-width:0; margin-top:12px;">
+              <div style="flex:1;">
+                <div style="font-size:14px; font-weight:600; color:#1d1d1f; margin-bottom:4px;">Codex</div>
+                <div style="font-size:12px; color:#86868b;">Usa los modelos de FCC en OpenAI Codex.</div>
+              </div>
+              <button class="btn btn-primary" style="padding:7px 16px; font-size:13px;">Conectar</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="section-head">
+            <div class="icon">📋</div>
+            <div>
+              <h2>Registro de eventos (resumen)</h2>
+              <span class="subtitle">Últimas incidencias. Abre la sección Registro para el historial completo.</span>
+            </div>
+          </div>
+          <div class="card">
+            <div class="log-container" style="max-height:150px;">
+              <div class="log-entry">
+                <span class="log-time">14:32:01</span>
+                <span class="log-level info">INFO</span>
+                <span class="log-message">Free Claude Code for Mac iniciado correctamente</span>
+              </div>
+              <div class="log-entry">
+                <span class="log-time">14:32:05</span>
+                <span class="log-level info">INFO</span>
+                <span class="log-message">Servidor listo en puerto 8082</span>
+              </div>
+              <div class="log-entry">
+                <span class="log-time">14:32:10</span>
+                <span class="log-level warning">WARNING</span>
+                <span class="log-message">API Key de NVIDIA NIM no configurada</span>
+              </div>
+            </div>
+            <div style="margin-top:8px; text-align:right;">
+              <button class="btn" style="padding:6px 12px; font-size:12px;">Ver registro completo →</button>
+            </div>
+          </div>
         </div>
       </section>
 
-      <!-- Sección: Configuración rápida -->
-      <section class="section">
-        <div class="section-title">
-          <span>⚡</span> Configuración rápida
+      <!-- ===== VISTA: Proveedores ===== -->
+      <section class="view" id="view-providers">
+        <div class="section">
+          <div class="section-head">
+            <div class="icon">🔌</div>
+            <div>
+              <h2>Proveedores de IA</h2>
+              <span class="subtitle">Configura las claves de API de cada proveedor para usarlas con tus agentes de código.</span>
+            </div>
+          </div>
+
+          <div class="provider-grid">
+            <!-- NVIDIA NIM -->
+            <div class="provider-card">
+              <div class="provider-head">
+                <div class="icon">🟢</div>
+                <div class="name">NVIDIA NIM</div>
+                <span class="badge missing">Sin configurar</span>
+              </div>
+              <p class="provider-desc">Transcripción de voz (Whisper) y modelos de lenguaje a través de NVIDIA NIM. Obtén tu API key gratis en build.nvidia.com.</p>
+              <div class="provider-fields">
+                <div class="form-row" style="min-width:0;">
+                  <label class="form-label">API Key</label>
+                  <input type="password" class="form-input" placeholder="sk-…">
+                </div>
+              </div>
+              <div class="provider-actions">
+                <button class="btn btn-primary">Probar conexión</button>
+                <button class="btn">Guardar</button>
+              </div>
+            </div>
+
+            <!-- OpenAI -->
+            <div class="provider-card">
+              <div class="provider-head">
+                <div class="icon">🌀</div>
+                <div class="name">OpenAI</div>
+                <span class="badge missing">Sin configurar</span>
+              </div>
+              <p class="provider-desc">Modelos GPT de OpenAI como proveedor alternativo para tus agentes.</p>
+              <div class="provider-fields">
+                <div class="form-row" style="min-width:0;">
+                  <label class="form-label">API Key</label>
+                  <input type="password" class="form-input" placeholder="sk-…">
+                </div>
+              </div>
+              <div class="provider-actions">
+                <button class="btn btn-primary">Probar conexión</button>
+                <button class="btn">Guardar</button>
+              </div>
+            </div>
+
+            <!-- Anthropic -->
+            <div class="provider-card">
+              <div class="provider-head">
+                <div class="icon">🧠</div>
+                <div class="name">Anthropic</div>
+                <span class="badge missing">Sin configurar</span>
+              </div>
+              <p class="provider-desc">Modelos Claude de Anthropic como proveedor alternativo para tus agentes.</p>
+              <div class="provider-fields">
+                <div class="form-row" style="min-width:0;">
+                  <label class="form-label">API Key</label>
+                  <input type="password" class="form-input" placeholder="sk-…">
+                </div>
+              </div>
+              <div class="provider-actions">
+                <button class="btn btn-primary">Probar conexión</button>
+                <button class="btn">Guardar</button>
+              </div>
+            </div>
+          </div>
         </div>
-        <div class="form-row">
-          <label class="form-label">API Key NVIDIA NIM</label>
-          <input type="password" class="form-input" placeholder="sk-…" value="">
-        </div>
-        <div class="form-row">
-          <label class="form-label">Carpeta de proyectos</label>
-          <input type="text" class="form-input" value="/Users/carolinaleyva/Proyectos">
-        </div>
-        <div class="form-row">
-          <label class="form-label">Puerto del servidor</label>
-          <input type="text" class="form-input" value="8082">
-        </div>
-        <button class="btn btn-primary" style="padding:8px 16px; font-size:13px;">Guardar cambios</button>
       </section>
 
-      <!-- Sección: Registro de eventos -->
-      <section class="section">
-        <div class="section-title">
-          <span>📋</span> Registro de eventos
-        </div>
-        <div class="log-container" id="logContainer">
-          <div class="log-entry">
-            <span class="log-time">14:32:01</span>
-            <span class="log-level info">INFO</span>
-            <span class="log-message">Free Claude Code iniciado correctamente</span>
+      <!-- ===== VISTA: Registro ===== -->
+      <section class="view" id="view-log">
+        <div class="section">
+          <div class="section-head">
+            <div class="icon">📋</div>
+            <div>
+              <h2>Registro de eventos</h2>
+              <span class="subtitle">Historial de arranques, detenciones, errores de configuración y diagnósticos del servidor.</span>
+            </div>
           </div>
-          <div class="log-entry">
-            <span class="log-time">14:32:05</span>
-            <span class="log-level info">INFO</span>
-            <span class="log-message">Servidor en línea en puerto 8082</span>
+          <div class="card">
+            <div class="log-bar">
+              <span style="font-size:12px; font-weight:600; color:#1d1d1f;">Nivel:</span>
+              <select class="form-input" style="width:140px; padding:7px 10px; font-size:12px;">
+                <option>Todos</option>
+                <option>INFO</option>
+                <option>WARNING</option>
+                <option>ERROR</option>
+              </select>
+              <div style="flex:1;"></div>
+              <button class="btn" style="padding:7px 12px; font-size:12px;">Copiar al portapapeles</button>
+              <button class="btn btn-danger" style="padding:7px 12px; font-size:12px;">Limpiar registro</button>
+            </div>
+            <div class="log-container" id="logContainer">
+              <div class="log-entry">
+                <span class="log-time">14:32:01</span>
+                <span class="log-level info">INFO</span>
+                <span class="log-message">Free Claude Code for Mac iniciado correctamente</span>
+              </div>
+              <div class="log-entry">
+                <span class="log-time">14:32:05</span>
+                <span class="log-level info">INFO</span>
+                <span class="log-message">Servidor listo en puerto 8082</span>
+              </div>
+              <div class="log-entry">
+                <span class="log-time">14:32:10</span>
+                <span class="log-level warning">WARNING</span>
+                <span class="log-message">API Key de NVIDIA NIM no configurada</span>
+              </div>
+              <div class="log-entry">
+                <span class="log-time">14:33:00</span>
+                <span class="log-level error">ERROR</span>
+                <span class="log-message">No se pudo conectar a NVIDIA NIM: API Key inválida</span>
+              </div>
+              <div class="log-entry">
+                <span class="log-time">14:35:12</span>
+                <span class="log-level info">INFO</span>
+                <span class="log-message">Configuración guardada en ~/.fcc/.env</span>
+              </div>
+              <div class="log-entry">
+                <span class="log-time">14:36:00</span>
+                <span class="log-level error">ERROR</span>
+                <span class="log-message">Puerto 8082 ya en uso por otro proceso</span>
+              </div>
+            </div>
+            <div class="log-empty" id="logEmpty" style="display:none;">No hay eventos que mostrar.</div>
           </div>
-          <div class="log-entry">
-            <span class="log-time">14:32:10</span>
-            <span class="log-level warning">WARNING</span>
-            <span class="log-message">API Key de NVIDIA NIM no configurada</span>
-          </div>
-          <div class="log-entry">
-            <span class="log-time">14:33:00</span>
-            <span class="log-level error">ERROR</span>
-            <span class="log-message">No se pudo conectar a NVIDIA NIM: API Key inválida</span>
-          </div>
-        </div>
-        <div style="margin-top: 10px; display:flex; gap:10px;">
-          <button class="btn" style="padding:6px 12px; font-size:12px;">Copiar al portapapeles</button>
-          <button class="btn" style="padding:6px 12px; font-size:12px;">Limpiar registro</button>
         </div>
       </section>
 
-      <!-- Alerta informativa -->
-      <div class="alert">
-        <b>Nota:</b> Esta aplicación no usa el navegador. Toda la interfaz es nativa de macOS.
+      <!-- ===== VISTA: Ajustes ===== -->
+      <section class="view" id="view-settings">
+        <div class="section">
+          <div class="section-head">
+            <div class="icon">⚙️</div>
+            <div>
+              <h2>Ajustes generales</h2>
+              <span class="subtitle">Configuración de la aplicación Free Claude Code for Mac.</span>
+            </div>
+          </div>
+
+          <div class="settings-group">
+            <h3>General</h3>
+            <div class="setting-row">
+              <div>
+                <div class="setting-label">Idioma</div>
+                <div class="setting-desc">Español</div>
+              </div>
+              <select class="form-input" style="width:160px; padding:7px 10px;">
+                <option>Español</option>
+                <option>English</option>
+              </select>
+            </div>
+            <div class="setting-row">
+              <div>
+                <div class="setting-label">Iniciar al abrir sesión</div>
+                <div class="setting-desc">Lanzar la app automáticamente al iniciar macOS.</div>
+              </div>
+              <label style="display:flex; align-items:center; gap:8px; cursor:pointer; margin:0;">
+                <input type="checkbox">
+                <span>Activado</span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <div>
+                <div class="setting-label">Abrir navegador al iniciar</div>
+                <div class="setting-desc">Esta app no usa el navegador (desactivado por diseño).</div>
+              </div>
+              <label style="display:flex; align-items:center; gap:8px; cursor:pointer; margin:0; opacity:0.6;">
+                <input type="checkbox" disabled>
+                <span>Nunca</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="settings-group">
+            <h3>Servidor</h3>
+            <div class="setting-row">
+              <div>
+                <div class="setting-label">Puerto del servidor</div>
+                <div class="setting-desc">Puerto local en el que escucha Free Claude Code.</div>
+              </div>
+              <input type="text" class="form-input" value="8082" style="width:120px;">
+            </div>
+            <div class="setting-row">
+              <div>
+                <div class="setting-label">Carpeta de trabajo</div>
+                <div class="setting-desc">Directorio donde se guardan los proyectos y la configuración.</div>
+              </div>
+              <div style="display:flex; gap:8px; flex:1; min-width:0;">
+                <input type="text" class="form-input" value="/Users/carolinaleyva/Proyectos" style="flex:1;">
+                <button class="btn" style="padding:7px 14px; font-size:13px;">Examinar…</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-group">
+            <h3>Sobre la app</h3>
+            <div class="setting-row">
+              <div>
+                <div class="setting-label">Versión</div>
+                <div class="setting-desc">Free Claude Code for Mac · 1.0.0</div>
+              </div>
+            </div>
+            <div class="setting-row">
+              <div>
+                <div class="setting-label">Equipo</div>
+                <div class="setting-desc">iMac 2010 · Intel Core i3 (2 núcleos) · 16 GB RAM · macOS Sonoma</div>
+              </div>
+            </div>
+            <div class="setting-row">
+              <div>
+                <div class="setting-label">Configuración guardada en</div>
+                <div class="setting-desc">~/.fcc/.env</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top:24px;">
+            <button class="btn btn-primary" style="padding:8px 20px;">Guardar ajustes</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Nota informativa (solo visible en panel de control) -->
+      <div id="infoNote" class="alert" style="margin-top:0;">
+        <b>Nota:</b> Esta aplicación es nativa de macOS. No usa el navegador y no requiere abrir la terminal.
       </div>
+
     </main>
   </div>
 
   <script>
+    // Cambiar entre vistas del menú lateral
+    function switchView(el, viewId) {
+      // Actualizar menú lateral
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      el.classList.add('active');
+
+      // Ocultar todas las vistas y mostrar la seleccionada
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      const target = document.getElementById('view-' + viewId);
+      if (target) target.classList.add('active');
+
+      // Actualizar cabecera
+      const titles = {
+        dashboard: ['Panel de control', 'Estado del servidor y configuración rápida'],
+        providers: ['Proveedores de IA', 'Configura las claves de API de cada proveedor'],
+        log: ['Registro de eventos', 'Historial de arranques, errores y diagnósticos'],
+        settings: ['Ajustes generales', 'Configuración de la aplicación']
+      };
+      const t = titles[viewId];
+      if (t) {
+        document.getElementById('pageTitle').textContent = t[0];
+        document.getElementById('pageSub').textContent = t[1];
+      }
+
+      // La nota informativa solo se muestra en el panel de control
+      const note = document.getElementById('infoNote');
+      if (note) note.style.display = viewId === 'dashboard' ? 'block' : 'none';
+    }
+
     // Simulación del estado del servidor
     let serverRunning = false;
 
@@ -395,17 +892,17 @@
       const log = document.getElementById('logContainer');
 
       if (serverRunning) {
-        dot.className = 'status-indicator';
+        dot.className = 'status-dot';
         text.textContent = 'En línea';
         detail.textContent = 'Puerto 8082 · Versión 1.0.0';
         btnStart.style.display = 'none';
-        btnStop.style.display = 'inline-block';
+        btnStop.style.display = 'inline-flex';
         addLog('Servidor iniciado correctamente', 'info');
       } else {
-        dot.className = 'status-indicator offline';
+        dot.className = 'status-dot offline';
         text.textContent = 'Detenido';
         detail.textContent = 'Puerto 8082 · Versión 1.0.0';
-        btnStart.style.display = 'inline-block';
+        btnStart.style.display = 'inline-flex';
         btnStop.style.display = 'none';
         addLog('Servidor detenido', 'info');
       }
@@ -419,15 +916,18 @@
       entry.innerHTML = `
         <span class="log-time">${time}</span>
         <span class="log-level ${level}">${level.toUpperCase()}</span>
-        <span class="log-message">${message}</span>
+        <span class="log-message">${escapeHtml(message)}</span>
       `;
       const container = document.getElementById('logContainer');
+      const empty = document.getElementById('logEmpty');
+      if (empty) empty.style.display = 'none';
       container.insertBefore(entry, container.firstChild);
     }
 
-    function setActive(el) {
-      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-      el.classList.add('active');
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
     }
   </script>
 </body>

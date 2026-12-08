@@ -8,7 +8,18 @@ Ejecuta esto SOLO en macOS (tu iMac 2010 con macOS Sonoma):
 
 Resultado: dist/Free Claude Code for Mac.app
 """
+import os
+import sys
+
 from setuptools import setup
+
+# free_claude_code vive en src/ (raíz del repo), no en macosApp/.
+# py2app usa modulegraph, que lee sys.path (no respeta package_dir),
+# así que agregamos src/ al path para que encuentre el paquete.
+_HERE = os.path.dirname(os.path.abspath(__file__))
+_SRC = os.path.abspath(os.path.join(_HERE, os.pardir, "src"))
+if _SRC not in sys.path:
+    sys.path.insert(0, _SRC)
 
 APP = ["fcc_app.py"]
 # index.html va dentro del bundle como recurso estático (fallback / mockup).
@@ -44,8 +55,6 @@ OPTIONS = {
 setup(
     app=APP,
     data_files=DATA_FILES,
-    # free_claude_code vive en src/ (raíz del repo), no en macos_app/
-    package_dir={"free_claude_code": "../src/free_claude_code"},
     options={"py2app": OPTIONS},
 )
 # Las dependencias (pywebview, fastapi, uvicorn, loguru, pydantic, httpx,

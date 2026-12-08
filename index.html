@@ -7,7 +7,7 @@
 <style>
   /* ============================================================
      Free Claude Code for Mac — diseño de la app nativa de macOS
-     Mockup estático para aprobación (sin terminal, sin navegador)
+     Interfaz real: chat, registro con portapapeles, proveedores
      ============================================================ */
   * { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -375,14 +375,17 @@
     display: flex;
     gap: 10px;
     align-items: flex-start;
+    cursor: pointer;
   }
   .log-entry:last-child { border-bottom: none; }
-  .log-time { color: #8e8e93; min-width: 62px; flex-shrink: 0; }
+  .log-entry:hover { background: rgba(255,255,255,0.04); }
+  .log-time { color: #8e8e93; min-width: 62px; flex-shrink: 0; user-select: none; }
   .log-level { font-weight: 700; min-width: 60px; flex-shrink: 0; }
   .log-level.info { color: #0071e3; }
   .log-level.warning { color: #ff9500; }
   .log-level.error { color: #ff3b30; }
   .log-message { color: #e5e5ea; overflow-wrap: anywhere; }
+  .log-copy-hint { color: #0a84ff; font-size: 11px; margin-left: auto; flex-shrink: 0; display: none; }
   .log-empty {
     padding: 10px 0;
     color: #86868b;
@@ -404,6 +407,16 @@
     gap: 10px;
   }
   .alert b { color: #4d4300; }
+  .alert-error {
+    background: #fbeaea;
+    border: 1px solid #d9a9a9;
+    border-radius: 9px;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    font-size: 13px;
+    color: #c0392b;
+    display: none;
+  }
 
   /* ===== Ajustes ===== */
   .settings-group {
@@ -438,6 +451,115 @@
   }
   .setting-desc { font-size: 12px; color: #86868b; margin-top: 2px; }
 
+  /* ===== Chat ===== */
+  .chat-wrap {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    max-height: 640px;
+    background: #ffffff;
+    border: 1px solid #d2d2d7;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    background: #f5f5f7;
+  }
+  .chat-message {
+    display: flex;
+    gap: 10px;
+    max-width: 80%;
+  }
+  .chat-message.user { align-self: flex-end; flex-direction: row-reverse; }
+  .chat-message.assistant { align-self: flex-start; }
+  .chat-bubble {
+    padding: 10px 14px;
+    border-radius: 16px;
+    font-size: 14px;
+    line-height: 1.5;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+  }
+  .chat-message.user .chat-bubble {
+    background: #0071e3;
+    color: #ffffff;
+    border-bottom-right-radius: 4px;
+  }
+  .chat-message.assistant .chat-bubble {
+    background: #ffffff;
+    color: #1d1d1f;
+    border: 1px solid #d2d2d7;
+    border-bottom-left-radius: 4px;
+  }
+  .chat-meta {
+    font-size: 11px;
+    color: #86868b;
+    margin-top: 4px;
+    margin-bottom: 2px;
+  }
+  .chat-message.user .chat-meta { text-align: right; }
+  .chat-typing {
+    font-size: 13px;
+    color: #86868b;
+    font-style: italic;
+    padding: 10px 14px;
+  }
+  .chat-input-wrap {
+    border-top: 1px solid #d2d2d7;
+    padding: 12px 20px;
+    background: #ffffff;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .chat-input {
+    flex: 1;
+    padding: 10px 14px;
+    border: 1px solid #d2d2d7;
+    border-radius: 20px;
+    background: #f5f5f7;
+    font-size: 14px;
+    color: #1d1d1f;
+    outline: none;
+  }
+  .chat-input:focus { border-color: #0071e3; }
+  .chat-input::placeholder { color: #a1a1a6; }
+  .chat-model-select {
+    padding: 9px 12px;
+    border: 1px solid #d2d2d7;
+    border-radius: 10px;
+    background: #ffffff;
+    font-size: 13px;
+    color: #1d1d1f;
+    cursor: pointer;
+    min-width: 180px;
+  }
+  .chat-send {
+    padding: 10px 20px;
+    background: #0071e3;
+    color: #ffffff;
+    border: none;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .chat-send:hover:not(:disabled) { background: #0077ed; }
+  .chat-send:disabled { opacity: 0.55; cursor: not-allowed; }
+  .chat-empty {
+    padding: 30px 0;
+    color: #86868b;
+    text-align: center;
+    font-size: 15px;
+  }
+
   /* Scrollbar */
   ::-webkit-scrollbar { width: 8px; }
   ::-webkit-scrollbar-track { background: transparent; }
@@ -450,6 +572,7 @@
     .nav-item { font-size: 13px; padding: 8px 10px; }
     .main { padding: 20px 24px; }
     .form-label { min-width: 120px; }
+    .chat-message { max-width: 90%; }
   }
 </style>
 </head>
@@ -474,6 +597,9 @@
       <h2>Menú</h2>
       <button class="nav-item active" data-view="dashboard" onclick="switchView(this, 'dashboard')">
         <div class="icon">🖥️</div>Panel de control
+      </button>
+      <button class="nav-item" data-view="chat" onclick="switchView(this, 'chat')">
+        <div class="icon">💬</div>Chat
       </button>
       <button class="nav-item" data-view="providers" onclick="switchView(this, 'providers')">
         <div class="icon">🔌</div>Proveedores
@@ -525,6 +651,9 @@
                 <span class="icon">■</span>Detener servidor
               </button>
             </div>
+            <div class="alert-error" id="configError">
+              No se pudo leer la configuración del servidor.
+            </div>
           </div>
         </div>
 
@@ -539,17 +668,18 @@
           <div class="card">
             <div class="form-row">
               <label class="form-label">API Key NVIDIA NIM</label>
-              <input type="password" class="form-input" placeholder="sk-…">
+              <input type="password" id="cfgApiKey" class="form-input" placeholder="sk-…">
             </div>
             <div class="form-row">
               <label class="form-label">Carpeta de proyectos</label>
-              <input type="text" class="form-input" value="/Users/carolinaleyva/Proyectos">
+              <input type="text" id="cfgWorkDir" class="form-input" value="/Users/carolinaleyva/Proyectos">
             </div>
             <div class="form-row">
               <label class="form-label">Puerto del servidor</label>
-              <input type="text" class="form-input" value="8082">
+              <input type="text" id="cfgPort" class="form-input" value="8082">
             </div>
-            <button class="btn btn-primary" style="padding:7px 16px; font-size:13px;">Guardar cambios</button>
+            <button class="btn btn-primary" id="btnCfgSave" onclick="saveConfig()" style="padding:7px 16px; font-size:13px;">Guardar cambios</button>
+            <div id="cfgStatus" style="margin-top:8px; font-size:13px; color:#34c759; display:none;">Guardado correctamente.</div>
           </div>
         </div>
 
@@ -607,6 +737,35 @@
             </div>
             <div style="margin-top:8px; text-align:right;">
               <button class="btn" style="padding:6px 12px; font-size:12px;">Ver registro completo →</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== VISTA: Chat ===== -->
+      <section class="view" id="view-chat">
+        <div class="section">
+          <div class="section-head">
+            <div class="icon">💬</div>
+            <div>
+              <h2>Chat con Free Claude Code</h2>
+              <span class="subtitle">Escribí un mensaje y recibí la respuesta del asistente a través de FCC.</span>
+            </div>
+          </div>
+          <div class="card">
+            <div class="chat-wrap">
+              <div class="chat-messages" id="chatMessages">
+                <div class="chat-empty">Escribí tu primer mensaje para comenzar.</div>
+              </div>
+              <div class="chat-input-wrap">
+                <select class="chat-model-select" id="chatModel">
+                  <option value="nvidia_nim/nvidia/nemotron-3-ultra-550b-a55b">Nemotron 3 Ultra 550B</option>
+                  <option value="nvidia/llama-3.1-nemotron-70b-instruct">Llama 3.1 Nemotron 70B</option>
+                </select>
+                <input type="text" class="chat-input" id="chatInput" placeholder="Escribí tu mensaje…">
+                <button class="chat-send" id="chatSend" onclick="sendChat()">Enviar</button>
+              </div>
+              <div class="alert-error" id="chatError"></div>
             </div>
           </div>
         </div>
@@ -731,49 +890,18 @@
           <div class="card">
             <div class="log-bar">
               <span style="font-size:12px; font-weight:600; color:#1d1d1f;">Nivel:</span>
-              <select class="form-input" style="width:140px; padding:7px 10px; font-size:12px;">
+              <select id="logFilter" class="form-input" style="width:140px; padding:7px 10px; font-size:12px;">
                 <option>Todos</option>
                 <option>INFO</option>
                 <option>WARNING</option>
                 <option>ERROR</option>
               </select>
               <div style="flex:1;"></div>
-              <button class="btn" style="padding:7px 12px; font-size:12px;">Copiar al portapapeles</button>
-              <button class="btn btn-danger" style="padding:7px 12px; font-size:12px;">Limpiar registro</button>
+              <button class="btn" id="btnLogCopy" onclick="copyLogs()">Copiar al portapapeles</button>
+              <button class="btn btn-danger" id="btnLogClear" onclick="clearLogs()">Limpiar registro</button>
             </div>
-            <div class="log-container" id="logContainer">
-              <div class="log-entry">
-                <span class="log-time">14:32:01</span>
-                <span class="log-level info">INFO</span>
-                <span class="log-message">Free Claude Code for Mac iniciado correctamente</span>
-              </div>
-              <div class="log-entry">
-                <span class="log-time">14:32:05</span>
-                <span class="log-level info">INFO</span>
-                <span class="log-message">Servidor listo en puerto 8082</span>
-              </div>
-              <div class="log-entry">
-                <span class="log-time">14:32:10</span>
-                <span class="log-level warning">WARNING</span>
-                <span class="log-message">API Key de NVIDIA NIM no configurada</span>
-              </div>
-              <div class="log-entry">
-                <span class="log-time">14:33:00</span>
-                <span class="log-level error">ERROR</span>
-                <span class="log-message">No se pudo conectar a NVIDIA NIM: API Key inválida</span>
-              </div>
-              <div class="log-entry">
-                <span class="log-time">14:35:12</span>
-                <span class="log-level info">INFO</span>
-                <span class="log-message">Configuración guardada en ~/.fcc/.env</span>
-              </div>
-              <div class="log-entry">
-                <span class="log-time">14:36:00</span>
-                <span class="log-level error">ERROR</span>
-                <span class="log-message">Puerto 8082 ya en uso por otro proceso</span>
-              </div>
-            </div>
-            <div class="log-empty" id="logEmpty" style="display:none;">No hay eventos que mostrar.</div>
+            <div class="log-container" id="logContainer"></div>
+            <div class="log-empty" id="logEmpty">No hay eventos que mostrar.</div>
           </div>
         </div>
       </section>
@@ -830,7 +958,7 @@
                 <div class="setting-label">Puerto del servidor</div>
                 <div class="setting-desc">Puerto local en el que escucha Free Claude Code.</div>
               </div>
-              <input type="text" class="form-input" value="8082" style="width:120px;">
+              <input type="text" class="form-input" id="setPort" value="8082" style="width:120px;">
             </div>
             <div class="setting-row">
               <div>
@@ -867,7 +995,7 @@
           </div>
 
           <div style="margin-top:24px;">
-            <button class="btn btn-primary" style="padding:8px 20px;">Guardar ajustes</button>
+            <button class="btn btn-primary" onclick="saveSettings()" style="padding:8px 20px;">Guardar ajustes</button>
           </div>
         </div>
       </section>
@@ -883,18 +1011,16 @@
   <script>
     // Cambiar entre vistas del menú lateral
     function switchView(el, viewId) {
-      // Actualizar menú lateral
       document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
       el.classList.add('active');
 
-      // Ocultar todas las vistas y mostrar la seleccionada
       document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
       const target = document.getElementById('view-' + viewId);
       if (target) target.classList.add('active');
 
-      // Actualizar cabecera
       const titles = {
         dashboard: ['Panel de control', 'Estado del servidor y configuración rápida'],
+        chat: ['Chat', 'Conversá con tu asistente de IA a través de Free Claude Code'],
         providers: ['Proveedores de IA', 'Configura las claves de API de cada proveedor'],
         log: ['Registro de eventos', 'Historial de arranques, errores y diagnósticos'],
         settings: ['Ajustes generales', 'Configuración de la aplicación']
@@ -905,15 +1031,79 @@
         document.getElementById('pageSub').textContent = t[1];
       }
 
-      // La nota informativa solo se muestra en el panel de control
       const note = document.getElementById('infoNote');
       if (note) note.style.display = viewId === 'dashboard' ? 'block' : 'none';
+
+      if (viewId === 'log') {
+        loadLogs();
+      }
     }
 
-    // Simulación del estado del servidor
+    // API de pywebview (inyección desde Python). Puede no existir en desarrollo puro del navegador.
+    const api = window.pywebview && window.pywebview.api ? window.pywebview.api : null;
+
+    async function apiCall(method, ...args) {
+      if (!api || !api[method]) {
+        throw new Error('pywebview.api no disponible (estás abriendo el HTML directo en el navegador).');
+      }
+      return await api[method](...args);
+    }
+
+    // Cargar configuración real desde ~/.fcc/.env
+    async function loadConfig() {
+      try {
+        const cfg = JSON.parse(await apiCall('get_config'));
+        document.getElementById('cfgPort').value = cfg.port || '8082';
+        document.getElementById('setPort').value = cfg.port || '8082';
+        document.getElementById('statusDetail').textContent = 'Puerto ' + (cfg.port || '8082') + ' · Versión 1.0.0';
+        document.getElementById('cfgApiKey').placeholder = cfg.has_api_key ? 'Configurada' : 'sk-…';
+        return cfg;
+      } catch (e) {
+        document.getElementById('configError').style.display = 'flex';
+        console.error(e);
+        return null;
+      }
+    }
+
+    // Guardar configuración rápida (puerto + API key)
+    async function saveConfig() {
+      const port = document.getElementById('cfgPort').value.trim();
+      const key = document.getElementById('cfgApiKey').value.trim();
+      const status = document.getElementById('cfgStatus');
+      const btn = document.getElementById('btnCfgSave');
+
+      if (!port) {
+        alert('Ingresá un puerto válido.');
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = 'Guardando…';
+      status.style.display = 'none';
+
+      try {
+        if (port) {
+          const r = await apiCall('save_port', port);
+          if (r !== 'ok') throw new Error(r);
+        }
+        if (key) {
+          const r = await apiCall('save_api_key', key);
+          if (r !== 'ok') throw new Error(r);
+        }
+        status.style.display = 'block';
+        setTimeout(() => { status.style.display = 'none'; }, 2000);
+        await loadConfig();
+      } catch (e) {
+        alert('Error al guardar: ' + e);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Guardar cambios';
+      }
+    }
+
+    // Estado del servidor (simulación visual; el servidor real ya corre en segundo plano)
     let serverRunning = false;
 
-    function toggleServer() {
+    async function toggleServer() {
       serverRunning = !serverRunning;
       const dot = document.getElementById('statusDot');
       const text = document.getElementById('statusText');
@@ -925,41 +1115,204 @@
       if (serverRunning) {
         dot.className = 'status-dot';
         text.textContent = 'En línea';
-        detail.textContent = 'Puerto 8082 · Versión 1.0.0';
+        detail.textContent = 'Puerto ' + (document.getElementById('cfgPort').value || '8082') + ' · Versión 1.0.0';
         btnStart.style.display = 'none';
         btnStop.style.display = 'inline-flex';
         addLog('Servidor iniciado correctamente', 'info');
       } else {
         dot.className = 'status-dot offline';
         text.textContent = 'Detenido';
-        detail.textContent = 'Puerto 8082 · Versión 1.0.0';
+        detail.textContent = 'Puerto ' + (document.getElementById('cfgPort').value || '8082') + ' · Versión 1.0.0';
         btnStart.style.display = 'inline-flex';
         btnStop.style.display = 'none';
         addLog('Servidor detenido', 'info');
       }
     }
 
-    function addLog(message, level) {
-      const now = new Date();
-      const time = now.toLocaleTimeString('es-ES', { hour12: false });
-      const entry = document.createElement('div');
-      entry.className = 'log-entry';
-      entry.innerHTML = `
-        <span class="log-time">${time}</span>
-        <span class="log-level ${level}">${level.toUpperCase()}</span>
-        <span class="log-message">${escapeHtml(message)}</span>
-      `;
-      const container = document.getElementById('logContainer');
-      const empty = document.getElementById('logEmpty');
-      if (empty) empty.style.display = 'none';
-      container.insertBefore(entry, container.firstChild);
-    }
-
+    // ===== Chat =====
     function escapeHtml(text) {
       const div = document.createElement('div');
       div.textContent = text;
       return div.innerHTML;
     }
+
+    function addChatMessage(text, who, model) {
+      const container = document.getElementById('chatMessages');
+      const empty = document.getElementById('chatEmpty');
+      const now = new Date();
+      const time = now.toLocaleTimeString('es-ES', { hour12: false });
+
+      if (empty) { empty.remove(); }
+
+      const entry = document.createElement('div');
+      entry.className = 'chat-message ' + who;
+      entry.innerHTML = `
+        <div class="chat-bubble">${escapeHtml(text)}</div>
+        <div class="chat-meta">${who === 'user' ? 'Tú · ' : 'Asistente · '}${time}${model ? ' · ' + model : ''}</div>
+      `;
+      container.appendChild(entry);
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function setChatTyping(show) {
+      let typing = document.getElementById('chatTyping');
+      if (show) {
+        if (!typing) {
+          typing = document.createElement('div');
+          typing.id = 'chatTyping';
+          typing.className = 'chat-typing';
+          typing.textContent = 'Escribiendo…';
+          document.getElementById('chatMessages').appendChild(typing);
+        }
+      } else if (typing) {
+        typing.remove();
+      }
+      document.getElementById('chatMessages').scrollTop = document.getElementById('chatMessages').scrollHeight;
+    }
+
+    async function sendChat() {
+      const input = document.getElementById('chatInput');
+      const modelSelect = document.getElementById('chatModel');
+      const error = document.getElementById('chatError');
+      const btn = document.getElementById('chatSend');
+
+      const message = input.value.trim();
+      if (!message) return;
+      const model = modelSelect.value;
+
+      error.style.display = 'none';
+      btn.disabled = true;
+      input.disabled = true;
+      input.value = '';
+
+      addChatMessage(message, 'user', model);
+      setChatTyping(true);
+
+      try {
+        const reply = await apiCall('send_chat', model, message);
+        setChatTyping(false);
+        if (reply.startsWith('error:')) {
+          error.textContent = reply.replace('error: ', '');
+          error.style.display = 'block';
+        } else {
+          addChatMessage(reply, 'assistant', model);
+        }
+      } catch (e) {
+        setChatTyping(false);
+        error.textContent = 'No se pudo enviar el mensaje: ' + e;
+        error.style.display = 'block';
+      } finally {
+        btn.disabled = false;
+        input.disabled = false;
+        input.focus();
+      }
+    }
+
+    document.getElementById('chatInput').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendChat();
+      }
+    });
+
+    // ===== Registro de eventos =====
+    async function loadLogs() {
+      try {
+        const data = JSON.parse(await apiCall('get_logs'));
+        const entries = data.entries || [];
+        const container = document.getElementById('logContainer');
+        const empty = document.getElementById('logEmpty');
+        const filter = document.getElementById('logFilter').value;
+
+        container.innerHTML = '';
+        let shown = 0;
+        entries.forEach(line => {
+          const m = line.match(/^(\d{2}:\d{2}:\d{2})\s+(INFO|WARNING|ERROR)\s+(.*)$/);
+          const level = m ? m[2] : 'INFO';
+          if (filter !== 'Todos' && level !== filter) return;
+          shown++;
+          const time = m ? m[1] : '';
+          const msg = m ? m[3] : line;
+          const entry = document.createElement('div');
+          entry.className = 'log-entry';
+          entry.innerHTML = `
+            <span class="log-time">${escapeHtml(time)}</span>
+            <span class="log-level ${level.toLowerCase()}">${level}</span>
+            <span class="log-message">${escapeHtml(msg)}</span>
+            <span class="log-copy-hint">Copiar</span>
+          `;
+          entry.onclick = () => copyLogLine(line);
+          container.appendChild(entry);
+        });
+
+        if (empty) empty.style.display = shown === 0 ? 'block' : 'none';
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function copyLogLine(line) {
+      const hint = document.querySelector('.log-copy-hint:not([style*="display: none"])');
+      apiCall('copy_to_clipboard', line).then(r => {
+        if (r === 'ok') {
+          // mostrar feedback visual sencillo
+          const entries = document.querySelectorAll('.log-entry');
+          entries.forEach(e => {
+            const h = e.querySelector('.log-copy-hint');
+            if (h) h.style.display = 'none';
+          });
+        }
+      }).catch(() => {});
+    }
+
+    async function copyLogs() {
+      try {
+        const data = JSON.parse(await apiCall('get_logs'));
+        const text = (data.entries || []).join('\n');
+        const r = await apiCall('copy_to_clipboard', text);
+        const btn = document.getElementById('btnLogCopy');
+        const old = btn.textContent;
+        if (r === 'ok') {
+          btn.textContent = 'Copiado ✓';
+          setTimeout(() => { btn.textContent = old; }, 1200);
+        } else {
+          alert('No se pudo copiar: ' + r);
+        }
+      } catch (e) {
+        alert('No se pudo copiar el registro: ' + e);
+      }
+    }
+
+    function clearLogs() {
+      const container = document.getElementById('logContainer');
+      const empty = document.getElementById('logEmpty');
+      container.innerHTML = '';
+      if (empty) empty.style.display = 'block';
+    }
+
+    async function saveSettings() {
+      const port = document.getElementById('setPort').value.trim();
+      if (!port) {
+        alert('Ingresá un puerto válido.');
+        return;
+      }
+      try {
+        const r = await apiCall('save_port', port);
+        if (r === 'ok') {
+          await loadConfig();
+          alert('Ajustes guardados.');
+        } else {
+          alert('Error al guardar: ' + r);
+        }
+      } catch (e) {
+        alert('Error al guardar: ' + e);
+      }
+    }
+
+    // Inicializar al cargar
+    document.addEventListener('DOMContentLoaded', () => {
+      loadConfig().catch(() => {});
+    });
   </script>
 </body>
 </html>

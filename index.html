@@ -1035,16 +1035,32 @@
       if (note) note.style.display = viewId === 'dashboard' ? 'block' : 'none';
 
       if (viewId === 'log') {
-        loadLogs();
+        initLogs();
       }
     }
 
-    // API de pywebview (inyección desde Python). Puede no existir en desarrollo puro del navegador.
-    const api = window.pywebview && window.pywebview.api ? window.pywebview.api : null;
+    // ===== Puente con Python (pywebview js_api) =====
+    // pywebview inyecta window.pywebview.api DESPUÉS de que la página carga,
+    // por eso no se captura al inicio: se consulta en cada llamada y se espera
+    // a que esté disponible antes de inicializar la app.
+
+    function getApi() {
+      return window.pywebview && window.pywebview.api ? window.pywebview.api : null;
+    }
+
+    // Espera hasta 10 segundos a que pywebview inyecte el puente.
+    async function waitForApi() {
+      for (let i = 0; i < 100; i++) {
+        if (getApi()) return getApi();
+        await new Promise(r => setTimeout(r, 100));
+      }
+      return null;
+    }
 
     async function apiCall(method, ...args) {
+      const api = getApi();
       if (!api || !api[method]) {
-        throw new Error('pywebview.api no disponible (estás abriendo el HTML directo en el navegador).');
+        throw new Error('pywebview.api no disponible (el puente con Python no se inyectó).');
       }
       return await api[method](...args);
     }
@@ -1110,7 +1126,6 @@
       const detail = document.getElementById('statusDetail');
       const btnStart = document.getElementById('btnStart');
       const btnStop = document.getElementById('btnStop');
-      const log = document.getElementById('logContainer');
 
       if (serverRunning) {
         dot.className = 'status-dot';
@@ -1216,53 +1231,65 @@
     });
 
     // ===== Registro de eventos =====
-    async function loadLogs() {
+    async function initLogs() {
       try {
-        const data = JSON.parse(await apiCall('get_logs'));
-        const entries = data.entries || [];
-        const container = document.getElementById('logContainer');
-        const empty = document.getElementById('logEmpty');
-        const filter = document.getElementById('logFilter').value;
-
-        container.innerHTML = '';
-        let shown = 0;
-        entries.forEach(line => {
-          const m = line.match(/^(\d{2}:\d{2}:\d{2})\s+(INFO|WARNING|ERROR)\s+(.*)$/);
-          const level = m ? m[2] : 'INFO';
-          if (filter !== 'Todos' && level !== filter) return;
-          shown++;
-          const time = m ? m[1] : '';
-          const msg = m ? m[3] : line;
-          const entry = document.createElement('div');
-          entry.className = 'log-entry';
-          entry.innerHTML = `
-            <span class="log-time">${escapeHtml(time)}</span>
-            <span class="log-level ${level.toLowerCase()}">${level}</span>
-            <span class="log-message">${escapeHtml(msg)}</span>
-            <span class="log-copy-hint">Copiar</span>
-          `;
-          entry.onclick = () => copyLogLine(line);
-          container.appendChild(entry);
-        });
-
-        if (empty) empty.style.display = shown === 0 ? 'block' : 'none';
+        await loadLogs();
       } catch (e) {
-        console.error(e);
+        console.error('Error cargando logs:', e);
       }
     }
 
+    async function loadLogs() {
+      const api = getApi();
+      if (!api || !api.get_logs) {
+        const container = document.getElementById('logContainer');
+        if (container) container.textContent = 'El puente con Python no está disponible.';
+        return;
+      }
+      const data = JSON.parse(await apiCall('get_logs'));
+      const entries = data.entries || [];
+      const container = document.getElementById('logContainer');
+      const empty = document.getElementById('logEmpty');
+      const filter = document.getElementById('logFilter').value;
+
+      container.innerHTML = '';
+      let shown = 0;
+      entries.forEach(line => {
+        const m = line.match(/^(\d{2}:\d{2}:\d{2})\s+(INFO|WARNING|ERROR)\s+(.*)$/);
+        const level = m ? m[2] : 'INFO';
+        if (filter !== 'Todos' && level !== filter) return;
+        shown++;
+        const time = m ? m[1] : '';
+        const msg = m ? m[3] : line;
+        const entry = document.createElement('div');
+        entry.className = 'log-entry';
+        entry.innerHTML = `
+          <span class="log-time">${escapeHtml(time)}</span>
+          <span class="log-level ${level.toLowerCase()}">${level}</span>
+          <span class="log-message">${escapeHtml(msg)}</span>
+          <span class="log-copy-hint">Copiar</span>
+        `;
+        entry.onclick = () => copyLogLine(line);
+        container.appendChild(entry);
+      });
+
+      if (empty) empty.style.display = shown === 0 ? 'block' : 'none';
+    }
+
     function copyLogLine(line) {
-      const hint = document.querySelector('.log-copy-hint:not([style*="display: none"])');
       apiCall('copy_to_clipboard', line).then(r => {
         if (r === 'ok') {
-          // mostrar feedback visual sencillo
           const entries = document.querySelectorAll('.log-entry');
           entries.forEach(e => {
             const h = e.querySelector('.log-copy-hint');
             if (h) h.style.display = 'none';
           });
+          // feedback temporal en la entrada clickeada no es trivial sin referencia,
+          // así que solo confirmamos en consola
+        } else {
+          alert('No se pudo copiar: ' + r);
         }
-      }).catch(() => {});
+      }).catch(e => alert('No se pudo copiar: ' + e));
     }
 
     async function copyLogs() {
@@ -1309,9 +1336,14 @@
       }
     }
 
-    // Inicializar al cargar
-    document.addEventListener('DOMContentLoaded', () => {
-      loadConfig().catch(() => {});
+    // Inicializar: esperar al puente de pywebview, luego cargar configuración.
+    document.addEventListener('DOMContentLoaded', async () => {
+      const api = await waitForApi();
+      if (!api) {
+        document.getElementById('configError').style.display = 'flex';
+        return;
+      }
+      await loadConfig();
     });
   </script>
 </body>

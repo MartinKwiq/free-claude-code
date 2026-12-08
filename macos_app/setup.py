@@ -44,6 +44,8 @@ OPTIONS = {
 setup(
     app=APP,
     data_files=DATA_FILES,
+    # free_claude_code vive en src/ (raíz del repo), no en macos_app/
+    package_dir={"free_claude_code": "../src/free_claude_code"},
     options={"py2app": OPTIONS},
 )
 # Las dependencias (pywebview, fastapi, uvicorn, loguru, pydantic, httpx,

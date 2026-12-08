@@ -8,21 +8,18 @@ Flujo:
   1. Lee ~/.fcc/.env para obtener puerto, API key y modelo.
   2. Si el puerto está en uso, busca uno libre y lo escribe en ~/.fcc/.env.
   3. Arranca el servidor FCC (API) en un hilo daemon.
-  4. Arranca un servidor HTTP estático simple que sirve index.html (UI).
-  5. Si no hay NVIDIA_NIM_API_KEY, abre una ventana de bienvenida para que el
+  4. Si no hay NVIDIA_NIM_API_KEY, abre una ventana de bienvenida para que el
      usuario ingrese su key desde la app (sin terminal).
-  6. Muestra la app principal (index.html) expuesta a través de pywebview js_api
+  5. Muestra la app principal (index.html) expuesta a través de pywebview js_api
      para que la UI pueda guardar configuración, chatear, leer logs y copiar
      al portapapeles.
 """
 
 from __future__ import annotations
 
-import http.server
 import json
 import os
 import socket
-import socketserver
 import subprocess
 import sys
 import threading
@@ -41,7 +38,6 @@ ENV_FILE = os.path.join(ENV_DIR, ".env")
 LOG_DIR = os.path.join(ENV_DIR, "logs")
 LOG_FILE = os.path.join(LOG_DIR, "server.log")
 DEFAULT_PORT = 8082
-STATIC_PORT = 8081
 DEFAULT_MODEL = "nvidia_nim/nvidia/nemotron-3-ultra-550b-a55b"
 HOST = "127.0.0.1"
 
@@ -121,7 +117,7 @@ class AppAPI:
 
     Los métodos se invocan desde la UI como window.pywebview.api.<metodo>(...)
     y se ejecutan en Python, evitando problemas de CORS entre el servidor
-    estático (puerto 8081) y el backend FCC (puerto 8082 u otro).
+    estático y el backend FCC.
     """
 
     def get_config(self) -> str:
@@ -259,22 +255,6 @@ def _wait_for_server(port: int, timeout: float = 30.0) -> bool:
     return False
 
 
-def _start_static_server(static_port: int) -> None:
-    """Sirve index.html desde el bundle en el puerto indicado."""
-    index_path = _resource_path("index.html")
-    dir_path = os.path.dirname(os.path.abspath(index_path))
-
-    class Handler(http.server.SimpleHTTPRequestHandler):
-        def __init__(self, *args, **kwargs):
-            super().__init__(*args, directory=dir_path, **kwargs)
-
-        def log_message(self, format, *args):  # noqa: A002
-            pass  # silenciar logs de acceso
-
-    with socketserver.TCPServer(("127.0.0.1", static_port), Handler) as httpd:
-        httpd.serve_forever()
-
-
 def _resource_path(filename: str) -> str:
     """Encuentra un archivo de recurso dentro del bundle o en desarrollo."""
     if getattr(sys, "frozen", False):
@@ -394,13 +374,7 @@ _CONFIG_HTML = """<!DOCTYPE html>
 
 def _open_config_window() -> None:
     """Abre una ventana nativa de macOS para configurar la API key y puerto."""
-    try:
-        import webview  # pywebview: WebKit nativo de macOS
-    except Exception:  # pywebview no instalado: fallback a navegador (solo dev)
-        import webbrowser
-        print("pywebview no disponible.")
-        webbrowser.open("https://build.nvidia.com/")
-        return
+    import webview  # pywebview: WebKit nativo de macOS
 
     api = AppAPI()
     webview.create_window(
@@ -416,20 +390,29 @@ def _open_config_window() -> None:
     webview.start(debug=False, gui="cocoa")
 
 
-def _open_admin_window(static_url: str) -> None:
-    """Abre la ventana principal de la app (index.html servido estáticamente)."""
-    try:
-        import webview  # pywebview: WebKit nativo de macOS
-    except Exception:  # pywebview no instalado: fallback a navegador (solo dev)
-        import webbrowser
-        print(f"pywebview no disponible. Abre manualmente: {static_url}")
-        webbrowser.open(static_url)
-        return
+def _open_admin_window() -> None:
+    """Abre la ventana principal de la app (index.html con js_api inyectado).
+
+    Se usa `html=` en lugar de `url=` para que pywebview inyecte
+    window.pywebview.api correctamente. Con `url=http://localhost` el js_api
+    no se inyecta y la UI no puede llamar a Python.
+    """
+    import webview  # pywebview: WebKit nativo de macOS
 
     api = AppAPI()
+    index_path = _resource_path("index.html")
+    try:
+        with open(index_path, "r", encoding="utf-8") as f:
+            html = f.read()
+    except Exception:  # noqa: BLE001
+        html = None
+
+    if html is None:
+        raise RuntimeError("No se encontró index.html para la ventana principal")
+
     webview.create_window(
         title="Free Claude Code for Mac",
-        url=static_url,
+        html=html,
         width=1150,
         height=800,
         resizable=True,
@@ -462,32 +445,19 @@ def main() -> None:
     os.environ["PORT"] = str(port)
     os.environ.setdefault("FCC_OPEN_BROWSER", "false")
 
-    # 2. Determinar puerto del servidor estático (UI).
-    static_port = STATIC_PORT
-    if _port_in_use(static_port):
-        static_port = _find_free_port(static_port + 1)
-
-    # 3. Arrancar el backend FCC en hilo daemon.
+    # 2. Arrancar el backend FCC en hilo daemon.
     backend = threading.Thread(
         target=_start_fcc_backend, daemon=True, name="fcc-backend"
     )
     backend.start()
 
-    # 4. Arrancar el servidor estático para la UI en hilo daemon.
-    static = threading.Thread(
-        target=lambda: _start_static_server(static_port),
-        daemon=True,
-        name="fcc-static",
-    )
-    static.start()
-
-    # 5. Esperar a que el backend FCC esté listo (no bloqueante crítico).
+    # 3. Esperar a que el backend FCC esté listo.
     _wait_for_server(port)
 
-    # 6. Mostrar ventanas nativas.
+    # 4. Mostrar ventanas nativas.
     if not _has_api_key():
         _open_config_window()  # bloquea hasta que se cierra la ventana de config
-    _open_admin_window(f"http://{HOST}:{static_port}/")
+    _open_admin_window()
 
 
 if __name__ == "__main__":

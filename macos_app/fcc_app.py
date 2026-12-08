@@ -1,16 +1,22 @@
 """Punto de entrada de Free Claude Code for Mac (.app).
 
-Arranca el backend de FCC (FastAPI + uvicorn) en localhost sin abrir el
-navegador del sistema y muestra una ventana nativa de macOS (WebKit mediante
-pywebview) que aloja la interfaz. Nada de terminal, nada de navegador externo.
+Arranca el backend de FCC (FastAPI + uvicorn) en localhost y muestra una
+ventana nativa de macOS (WebKit mediante pywebview) con la interfaz de la app.
+Nada de terminal, nada de navegador externo.
 
-Si no existe ~/.fcc/.env con NVIDIA_NIM_API_KEY, se abre primero una ventana
-de bienvenida para que el usuario ingrese su API key desde la app misma.
+Flujo:
+  1. Arranca el servidor FCC (API) en un hilo daemon.
+  2. Arranca un servidor HTTP estático simple que sirve index.html (UI).
+  3. Si no hay NVIDIA_NIM_API_KEY en ~/.fcc/.env, abre una ventana de
+     bienvenida para que el usuario ingrese su key desde la app.
+  4. Luego muestra la app principal (index.html).
 """
 
 from __future__ import annotations
 
+import http.server
 import os
+import socketserver
 import sys
 import threading
 import time
@@ -25,26 +31,48 @@ if _REPO_ROOT not in sys.path:
 PORT = int(os.environ.get("PORT", "8082"))
 HOST = os.environ.get("HOST", "127.0.0.1")
 BASE_URL = f"http://{HOST}:{PORT}"
+STATIC_PORT = 8081
 ENV_DIR = os.path.expanduser("~/.fcc")
 ENV_FILE = os.path.join(ENV_DIR, ".env")
 
 
+def _resource_path(filename: str) -> str:
+    """Encuentra un archivo de recurso dentro del bundle o en desarrollo."""
+    if getattr(sys, "frozen", False):
+        # Ejecutándose dentro de un .app de py2app.
+        bundle_dir = os.path.dirname(sys.executable)
+        resource_dir = os.path.join(os.path.dirname(bundle_dir), "Resources")
+        path = os.path.join(resource_dir, filename)
+        if os.path.exists(path):
+            return path
+    # Desarrollo: relativo al repo raíz.
+    path = os.path.join(_REPO_ROOT, filename)
+    if os.path.exists(path):
+        return path
+    return filename
+
+
 class ConfigAPI:
-    """API expuesta a JavaScript para guardar la API key y configurar la app."""
+    """API expuesta a JavaScript para guardar la API key de NVIDIA NIM."""
     def save_api_key(self, api_key: str) -> str:
         """Guarda la API key en ~/.fcc/.env y retorna 'ok' o error."""
         try:
+            api_key = (api_key or "").strip()
+            if not api_key:
+                return "error: Ingresá una API key válida."
             os.makedirs(ENV_DIR, exist_ok=True)
-            lines = [f"NVIDIA_NIM_API_KEY={api_key}\n", "FCC_OPEN_BROWSER=false\n"]
-            # Preservar otras variables si ya existen.
+            lines = [
+                f"NVIDIA_NIM_API_KEY={api_key}\n",
+                "FCC_OPEN_BROWSER=false\n",
+            ]
             if os.path.exists(ENV_FILE):
                 with open(ENV_FILE, "r", encoding="utf-8") as f:
                     existing = f.read()
-                preserved = []
-                for line in existing.splitlines():
-                    if line.startswith("NVIDIA_NIM_API_KEY=") or line.startswith("FCC_OPEN_BROWSER="):
-                        continue
-                    preserved.append(line)
+                preserved = [
+                    line for line in existing.splitlines()
+                    if not line.startswith("NVIDIA_NIM_API_KEY=")
+                    and not line.startswith("FCC_OPEN_BROWSER=")
+                ]
                 lines = preserved + lines
             with open(ENV_FILE, "w", encoding="utf-8") as f:
                 f.writelines(lines)
@@ -77,17 +105,35 @@ def _start_fcc_backend() -> None:
     serve(console_logging=False)
 
 
-def _wait_for_server(timeout: float = 20.0) -> bool:
-    """Espera a que el servidor FCC responda en /admin."""
+def _wait_for_server(timeout: float = 30.0) -> bool:
+    """Espera a que el servidor FCC responda."""
     deadline = time.time() + timeout
     while time.time() < deadline:
         try:
-            with urllib.request.urlopen(f"{BASE_URL}/admin", timeout=1.5) as resp:
+            with urllib.request.urlopen(
+                f"{BASE_URL}/admin/api/status", timeout=1.5
+            ) as resp:
                 if resp.status == 200:
                     return True
         except Exception:  # noqa: BLE001
             time.sleep(0.5)
     return False
+
+
+def _start_static_server() -> None:
+    """Sirve index.html desde el bundle en un puerto local."""
+    index_path = _resource_path("index.html")
+    dir_path = os.path.dirname(os.path.abspath(index_path))
+
+    class Handler(http.server.SimpleHTTPRequestHandler):
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, directory=dir_path, **kwargs)
+
+        def log_message(self, format, *args):  # noqa: A002
+            pass  # silenciar logs de acceso
+
+    with socketserver.TCPServer(("127.0.0.1", STATIC_PORT), Handler) as httpd:
+        httpd.serve_forever()
 
 
 _CONFIG_HTML = """<!DOCTYPE html>
@@ -104,8 +150,8 @@ _CONFIG_HTML = """<!DOCTYPE html>
   p { font-size: 14px; color: #86868b; margin-bottom: 24px; line-height: 1.5; }
   .form-group { margin-bottom: 16px; }
   label { display: block; font-size: 13px; font-weight: 500; margin-bottom: 8px; color: #1d1d1f; }
-  input[type="password"], input[type="text"] { width: 100%; padding: 12px 14px; font-size: 14px; border: 1px solid #d2d2d7; border-radius: 8px; background: #f5f5f7; color: #1d1d1f; outline: none; transition: border-color 0.2s; }
-  input[type="password"]:focus, input[type="text"]:focus { border-color: #007aff; background: #ffffff; }
+  input[type="password"] { width: 100%; padding: 12px 14px; font-size: 14px; border: 1px solid #d2d2d7; border-radius: 8px; background: #f5f5f7; color: #1d1d1f; outline: none; transition: border-color 0.2s; }
+  input[type="password"]:focus { border-color: #007aff; background: #ffffff; }
   button { width: 100%; padding: 12px; background: #007aff; color: #ffffff; border: none; border-radius: 8px; font-size: 15px; font-weight: 500; cursor: pointer; transition: background 0.2s; }
   button:hover { background: #0069d9; }
   button:disabled { background: #a8a8ad; cursor: not-allowed; }
@@ -153,7 +199,7 @@ _CONFIG_HTML = """<!DOCTYPE html>
         status.textContent = 'Guardado. Iniciando app...';
         status.style.display = 'block';
         setTimeout(() => {
-          window.location.href = 'http://127.0.0.1:8082/admin';
+          window.location.href = 'http://127.0.0.1:8081/';
         }, 800);
       } else {
         error.textContent = 'Error al guardar: ' + result;
@@ -177,66 +223,58 @@ _CONFIG_HTML = """<!DOCTYPE html>
 </html>"""
 
 
-def _open_config_window() -> None:
-    """Abre una ventana nativa de macOS para configurar la API key."""
+def _open_window() -> None:
+    """Abre la ventana nativa de macOS con la UI o la configuración."""
     try:
         import webview  # pywebview: WebKit nativo de macOS
     except Exception:  # pywebview no instalado: fallback a navegador (solo dev)
         import webbrowser
-        print("pywebview no disponible.")
-        webbrowser.open("https://build.nvidia.com/")
-        return
-
-    api = ConfigAPI()
-    webview.create_window(
-        title="Free Claude Code for Mac - Configuración",
-        html=_CONFIG_HTML,
-        width=460,
-        height=560,
-        resizable=False,
-        min_size=(420, 520),
-        text_select=False,
-        js_api=api,
-    )
-    webview.start(debug=False, gui="cocoa")
-
-
-def _open_admin_window() -> None:
-    """Abre la ventana principal de administración de FCC."""
-    try:
-        import webview  # pywebview: WebKit nativo de macOS
-    except Exception:  # pywebview no instalado: fallback a navegador (solo dev)
-        import webbrowser
-        url = f"{BASE_URL}/admin"
+        url = f"http://{HOST}:{STATIC_PORT}/"
         print(f"pywebview no disponible. Abre manualmente: {url}")
         webbrowser.open(url)
         return
 
-    _wait_for_server()
-    webview.create_window(
-        title="Free Claude Code for Mac",
-        url=f"{BASE_URL}/admin",
-        width=1100,
-        height=750,
-        resizable=True,
-        min_size=(800, 500),
-        text_select=False,
-    )
-    webview.start(debug=False, gui="cocoa")
+    if _has_api_key():
+        # Ya hay configuración: abrir app directamente.
+        webview.create_window(
+            title="Free Claude Code for Mac",
+            url=f"http://{HOST}:{STATIC_PORT}/",
+            width=1100,
+            height=750,
+            resizable=True,
+            min_size=(800, 500),
+            text_select=False,
+        )
+    else:
+        # Primera vez: pantalla de configuración. Al guardar, navega a la app.
+        api = ConfigAPI()
+        webview.create_window(
+            title="Free Claude Code for Mac - Configuración",
+            html=_CONFIG_HTML,
+            width=460,
+            height=560,
+            resizable=False,
+            min_size=(420, 520),
+            text_select=False,
+            js_api=api,
+        )
+    webview.start(debug=False, gui="cocoa")  # cocoa = WebKit nativo de macOS
 
 
 def main() -> None:
-    if _has_api_key():
-        # Ya hay configuración: iniciar backend y abrir admin directo.
-        backend = threading.Thread(target=_start_fcc_backend, daemon=True, name="fcc-backend")
-        backend.start()
-        _open_admin_window()
-    else:
-        # Primera vez: pantalla de configuración, luego backend y admin.
-        _open_config_window()
-        backend = threading.Thread(target=_start_fcc_backend, daemon=True, name="fcc-backend")
-        backend.start()
-        _open_admin_window()
+    # 1. Arrancar el backend FCC (API) en segundo plano.
+    backend = threading.Thread(target=_start_fcc_backend, daemon=True, name="fcc-backend")
+    backend.start()
+
+    # 2. Arrancar el servidor estático para la UI (index.html).
+    static = threading.Thread(target=_start_static_server, daemon=True, name="fcc-static")
+    static.start()
+
+    # 3. Esperar un poco a que el servidor FCC esté listo (no bloqueante crítico).
+    _wait_for_server()
+
+    # 4. Mostrar la ventana nativa (bloquea hasta cerrar la app).
+    _open_window()
 
 
 if __name__ == "__main__":

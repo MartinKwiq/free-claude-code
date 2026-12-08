@@ -38,8 +38,9 @@ OPTIONS = {
         "starlette",
     ],
     "includes": ["webview"],
-    # Ícono de la app (opcional: colocar icon.icns en macos_app/).
-    # "iconfile": "icon.icns",
+    # Ícono de la app: convertir fcc-logo.svg a fcc-logo.icns en macOS y
+    # descomentar la siguiente linea (colocar fcc-logo.icns junto a setup.py).
+    # "iconfile": "fcc-logo.icns",
     "plist": {
         "CFBundleName": "Free Claude Code for Mac",
         "CFBundleDisplayName": "Free Claude Code for Mac",

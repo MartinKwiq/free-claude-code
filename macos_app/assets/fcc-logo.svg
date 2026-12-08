@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Free Claude Code for Mac — logotipo de la app -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0A0A0B"/>
+      <stop offset="100%" stop-color="#161618"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#007AFF"/>
+      <stop offset="100%" stop-color="#34C759"/>
+    </linearGradient>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="18" result="blur"/>
+      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+    </filter>
+  </defs>
+
+  <!-- Fondo redondeado estilo macOS -->
+  <rect x="0" y="0" width="1024" height="1024" rx="220" ry="220" fill="url(#bg)"/>
+  <rect x="1" y="1" width="1022" height="1022" rx="219" ry="219" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="2"/>
+
+  <!-- Barra de ventana superior (estilo macOS) -->
+  <rect x="120" y="160" width="784" height="90" rx="45" ry="45" fill="#1E1E20"/>
+  <circle cx="200" cy="205" r="13" fill="#FF5F56"/>
+  <circle cx="236" cy="205" r="13" fill="#FFBD2E"/>
+  <circle cx="272" cy="205" r="13" fill="#28C840"/>
+
+  <!-- Codigo cerrado / llaves -->
+  <g transform="translate(360, 430)" filter="url(#glow)">
+    <path d="M 0 0 L 40 30 L 0 60 L -40 30 Z" fill="url(#accent)"/>
+    <path d="M 40 30 L 120 30 L 160 70 L 120 110 L 40 110 Z" fill="url(#accent)" opacity="0.9"/>
+    <path d="M 0 150 L 40 180 L 0 210 L -40 180 Z" fill="url(#accent)"/>
+    <path d="M 40 180 L 120 180 L 160 220 L 120 260 L 40 260 Z" fill="url(#accent)" opacity="0.9"/>
+  </g>
+
+  <!-- Slash diagonal (estilo Claude / terminal) -->
+  <path d="M 620 380 L 740 620" stroke="url(#accent)" stroke-width="34" stroke-linecap="round" opacity="0.95"/>
+
+  <!-- Puntos / pixels de codigo -->
+  <circle cx="700" cy="460" r="16" fill="#007AFF"/>
+  <circle cx="760" cy="520" r="12" fill="#34C759"/>
+  <circle cx="660" cy="560" r="14" fill="#007AFF" opacity="0.8"/>
+
+  <!-- Texto FCC (opcional, si se quiere texto en el icono) -->
+  <text x="512" y="820" font-family="SF Pro Display, -apple-system, BlinkMacSystemFont, sans-serif"
+        font-size="64" font-weight="700" fill="#FFFFFF" text-anchor="middle" letter-spacing="-2">FCC</text>
+  <text x="512" y="885" font-family="SF Pro Text, -apple-system, BlinkMacSystemFont, sans-serif"
+        font-size="22" font-weight="500" fill="#8E8E93" text-anchor="middle">Free Claude Code</text>
+</svg>

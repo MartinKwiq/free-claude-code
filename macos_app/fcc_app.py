@@ -10,7 +10,8 @@ from __future__ import annotations
 import os
 import sys
 import threading
-import webbrowser  # solo fallback si pywebview falta
+import time
+import urllib.request
 
 # Asegurar que el paquete free_claude_code sea importable desde el bundle.
 _HERE = os.path.dirname(os.path.abspath(__file__))
@@ -20,6 +21,7 @@ if _REPO_ROOT not in sys.path:
 
 PORT = int(os.environ.get("PORT", "8082"))
 HOST = os.environ.get("HOST", "127.0.0.1")
+BASE_URL = f"http://{HOST}:{PORT}"
 
 
 def _start_fcc_backend() -> None:
@@ -30,19 +32,36 @@ def _start_fcc_backend() -> None:
     serve(console_logging=False)
 
 
+def _wait_for_server(timeout: float = 20.0) -> bool:
+    """Espera a que el servidor FCC responda en /admin."""
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        try:
+            with urllib.request.urlopen(f"{BASE_URL}/admin", timeout=1.5) as resp:
+                if resp.status == 200:
+                    return True
+        except Exception:
+            time.sleep(0.5)
+    return False
+
+
 def _open_native_window() -> None:
     """Abre una ventana nativa de macOS apuntando al admin local de FCC."""
     try:
         import webview  # pywebview: WebKit nativo de macOS, no Chrome/Safari
     except Exception:  # pywebview no instalado: fallback a navegador (solo dev)
-        url = f"http://{HOST}:{PORT}/admin"
+        import webbrowser
+        url = f"{BASE_URL}/admin"
         print(f"pywebview no disponible. Abre manualmente: {url}")
         webbrowser.open(url)
         return
 
+    # Esperar a que el servidor esté listo antes de abrir la ventana.
+    _wait_for_server()
+
     window = webview.create_window(
         title="Free Claude Code for Mac",
-        url=f"http://{HOST}:{PORT}/admin",
+        url=f"{BASE_URL}/admin",
         width=1100,
         height=750,
         resizable=True,
